@@ -23,9 +23,10 @@ python3 -m http.server 8082
 
 ## 构建与部署
 
-`scripts/build-pages.sh` 会生成只包含可公开站点文件的 `dist/`：首页、404 页面、`assets/` 和 `games/`。项目配置见 `wrangler.jsonc`。
+`scripts/build-pages.sh` 会生成只包含可公开站点文件的 `dist/`：首页、404 页面、`assets/` 和 `games/`。构建阶段会压缩 HTML、内联与外部 CSS、内联与外部 JavaScript；源文件保持可读。首次构建前运行 `npm ci` 安装构建依赖。项目配置见 `wrangler.jsonc`。
 
 ```bash
+npm ci
 ./scripts/build-pages.sh
 wrangler pages deploy dist --project-name unplayable-archive --branch main
 ```
@@ -45,8 +46,10 @@ scripts/build-pages.sh  生产发布目录构建脚本
 wrangler.jsonc          Cloudflare Pages 配置
 ```
 
-## Credits
+## 协作者
 
-- GPT 5.6 Sol <199175422+chatgpt-codex-connector[bot]@users.noreply.github.com>
-- GPT 5.6 Terra <199175422+chatgpt-codex-connector[bot]@users.noreply.github.com>
-- Deepseek <service@deepseek.com>
+**本项目主体由 AI 创作：**
+
+- GPT 5.6 Sol
+- GPT 5.6 Terra
+- Deepseek
