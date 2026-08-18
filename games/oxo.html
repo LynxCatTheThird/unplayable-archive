@@ -1,13 +1,206 @@
 <!doctype html>
 <html lang="zh-CN">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="以旋转拨号盘和阴极射线管显示为中心的 OXO 交互复刻。"><title>OXO | 可玩界面档案馆</title><link rel="icon" href="../assets/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="../assets/css/station.css"><link rel="stylesheet" href="../assets/css/machine-games.css"></head>
-<body class="oxo-page">
-<nav class="site-nav" aria-label="主导航"><div class="site-brand-group"><a class="site-brand" href="../index.html">UNPLAYABLE <span>/</span> ARCHIVE</a><span class="site-count">EXHIBIT 02 / 04</span></div><div class="site-nav-links"><a href="../index.html">首页</a><a href="../index.html#collection">馆藏</a><a href="../index.html#method">方法</a></div></nav>
-<main class="shell"><header class="page-header"><div><div class="eyebrow">EXHIBIT 02 / EDSAC · 1952</div><h1>OXO</h1></div><div class="header-meta">DOCUMENTED RECONSTRUCTION<br>ROTARY DIAL + CRT</div></header>
-<section class="exhibit-intro"><article><h2>简单规则，复杂入口</h2><p>OXO 使用井字棋规则，但 1952 年的操作方式相当陌生：玩家通过电话式旋转拨号盘选位置，棋盘显现在 EDSAC 的小型阴极射线管上。这个展品复原输入的迟滞、有限的显示与轮到机器思考时的停顿。</p></article><article><h2>玩法概览</h2><p>你用 X，EDSAC 用 O。先选择先手；轮到你时，通过拨号盘选择 1 到 9 的位置并提交。默认机器采用完美策略。网页运行的是依据史料重建的新代码，原始 EDSAC 程序未被移植到这里。</p><p>编号顺序和每一步的操作见下方试玩指南。</p></article></section>
-<section class="play-guide" aria-labelledby="oxo-guide"><div class="play-guide-head"><h2 id="oxo-guide">第一次试玩 / 4 STEPS</h2><p class="play-guide-lede">请把拨号盘当作主要输入设备，再按一次提交按钮完成落子。</p></div><div class="guide-grid"><article class="guide-step"><b>01 / CHOOSE</b><p>先按 <strong>YOU START</strong> 或 <strong>EDSAC STARTS</strong>。如果让 EDSAC 先走，先观察它如何占住中央或角落。</p></article><article class="guide-step"><b>02 / DIAL</b><p>按九宫格编号选择空位：1-2-3 是上排，4-5-6 是中排，7-8-9 是下排。拨号后等拨号盘回位。</p></article><article class="guide-step"><b>03 / COMMIT</b><p>确认中央显示的是目标位置，再按 <strong>COMMIT MOVE</strong>。按钮变灰表示拨号盘尚未完成一次机械式回位。</p></article><article class="guide-step"><b>04 / WIN</b><p>你的 X 与机器的 O 各自尝试连成横、竖或斜线。占用的格子不能重复选择；按 <strong>NEW GAME</strong> 重来。</p></article></div></section>
-<section class="machine"><div class="plate"><span>EDSAC / DISPLAY TUBE</span><div class="plate-meta"><span class="mode-state" id="mode-state">DOCUMENTED MODE</span><span>UNIT 0002</span></div></div><div class="machine-body"><div class="readout"><div class="readout-head"><span>35 × 16 DISPLAY APPROXIMATION</span><span id="turn-label">PLAYER TO MOVE</span></div><div class="crt"><div class="crt-grid" id="board" aria-label="OXO 棋盘"></div></div><div class="crt-caption">POSITION: 1 2 3 / 4 5 6 / 7 8 9</div></div><div class="console-row"><section class="dial-panel"><span class="control-label">ROTARY SELECTOR / CHOOSE A POSITION</span><div class="dial-wrap"><div class="dial" id="dial" aria-label="位置拨号盘"></div><p class="dial-note"><strong>拨号：</strong>选择一个空格，等待拨盘回位，再提交落子。数字不是快捷键，而是这台机器唯一的落子入口。</p></div></section><section class="status-panel"><span class="control-label">SELECTED POSITION</span><div class="status-value" id="selection">POSITION 5</div><div class="historical-control" id="first-move"><button class="button primary" id="player-first" type="button">YOU START</button><button class="button" id="edsac-first" type="button">EDSAC STARTS</button></div><button class="button primary" id="commit" type="button">COMMIT MOVE</button><button class="button" id="reset" type="button">NEW GAME</button></section></div><p class="message" id="message" role="status">先选择谁走第一步；轮到你时，用拨号盘选位并提交。</p></div></section>
-<section class="modifications" aria-labelledby="oxo-modifications"><div class="modifications-head"><h2 id="oxo-modifications">MODIFICATIONS / 现代辅助</h2></div><div class="mod-options"><label class="mod-option"><input id="easy-ai" type="checkbox"><span><b>CASUAL AI</b>机器随机选择合法位置，不保证最佳策略。</span></label><label class="mod-option"><input id="direct-input" type="checkbox"><span><b>DIRECT INPUT</b>允许直接点击显示管棋盘落子。</span></label><label class="mod-option"><input id="hint" type="checkbox"><span><b>MOVE HINT</b>在棋盘中标出推荐位置。</span></label></div><p class="mod-note">这些功能属于网页辅助，1952 年的操作流程没有它们。任意开关开启后，铭牌会持续显示 MODIFIED MODE。</p></section>
-<section class="references" aria-labelledby="oxo-references"><h2 id="oxo-references">参考资料 / SOURCES USED</h2><p>本页依据博物馆条目确认作者、EDSAC 显示方式、先手选择和电话拨号盘输入。完美策略与界面动画属于网页重建。资料已于 2026-08-17 检查可访问。</p><ul class="reference-list"><li><a href="https://www.computerhistory.org/timeline/1952/" target="_blank" rel="noopener">Computer History Museum: 1952</a><span>OXO 专条，记载 A. S. Douglas、EDSAC、阴极射线管显示、先手选择及旋转电话拨号盘输入。</span></li></ul></section></main>
-<footer class="site-footer"><span>EXHIBIT 02 · DOCUMENTED RECONSTRUCTION</span><span class="site-credit">研究、设计与实现：GPT 5.6 Sol · GPT 5.6 Terra · DeepSeek V4 Flash 0731</span></footer>
-<script src="../assets/js/oxo.js"></script></body></html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      name="description"
+      content="以旋转拨号盘和阴极射线管显示为中心的 OXO 交互复刻。"
+    />
+    <title>OXO | 可玩界面档案馆</title>
+    <link rel="icon" href="../assets/icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../assets/css/station.css" />
+    <link rel="stylesheet" href="../assets/css/machine-games.css" />
+  </head>
+  <body class="oxo-page">
+    <nav class="site-nav" aria-label="主导航">
+      <div class="site-brand-group">
+        <a class="site-brand" href="../index.html"
+          >UNPLAYABLE <span>/</span> ARCHIVE</a
+        ><span class="site-count">EXHIBIT 02 / 04</span>
+      </div>
+      <div class="site-nav-links">
+        <a href="../index.html">首页</a
+        ><a href="../index.html#collection">馆藏</a
+        ><a href="../index.html#method">方法</a>
+      </div>
+    </nav>
+    <main class="shell">
+      <header class="page-header">
+        <div>
+          <div class="eyebrow">EXHIBIT 02 / EDSAC · 1952</div>
+          <h1>OXO</h1>
+        </div>
+        <div class="header-meta">
+          DOCUMENTED RECONSTRUCTION<br />ROTARY DIAL + CRT
+        </div>
+      </header>
+      <section class="exhibit-intro">
+        <article>
+          <h2>简单规则，复杂入口</h2>
+          <p>
+            OXO 使用井字棋规则，但 1952
+            年的操作方式相当陌生：玩家通过电话式旋转拨号盘选位置，棋盘显现在
+            EDSAC
+            的小型阴极射线管上。这个展品复原输入的迟滞、有限的显示与轮到机器思考时的停顿。
+          </p>
+        </article>
+        <article>
+          <h2>玩法概览</h2>
+          <p>
+            你用 X，EDSAC 用 O。先选择先手；轮到你时，通过拨号盘选择 1 到 9
+            的位置并提交。默认机器采用完美策略。网页运行的是依据史料重建的新代码，原始
+            EDSAC 程序未被移植到这里。
+          </p>
+          <p>编号顺序和每一步的操作见下方试玩指南。</p>
+        </article>
+      </section>
+      <section class="play-guide" aria-labelledby="oxo-guide">
+        <div class="play-guide-head">
+          <h2 id="oxo-guide">第一次试玩 / 4 STEPS</h2>
+          <p class="play-guide-lede">
+            请把拨号盘当作主要输入设备，再按一次提交按钮完成落子。
+          </p>
+        </div>
+        <div class="guide-grid">
+          <article class="guide-step">
+            <b>01 / CHOOSE</b>
+            <p>
+              先按 <strong>YOU START</strong> 或
+              <strong>EDSAC STARTS</strong>。如果让 EDSAC
+              先走，先观察它如何占住中央或角落。
+            </p>
+          </article>
+          <article class="guide-step">
+            <b>02 / DIAL</b>
+            <p>
+              按九宫格编号选择空位：1-2-3 是上排，4-5-6 是中排，7-8-9
+              是下排。拨号后等拨号盘回位。
+            </p>
+          </article>
+          <article class="guide-step">
+            <b>03 / COMMIT</b>
+            <p>
+              确认中央显示的是目标位置，再按
+              <strong>COMMIT MOVE</strong
+              >。按钮变灰表示拨号盘尚未完成一次机械式回位。
+            </p>
+          </article>
+          <article class="guide-step">
+            <b>04 / WIN</b>
+            <p>
+              你的 X 与机器的 O
+              各自尝试连成横、竖或斜线。占用的格子不能重复选择；按
+              <strong>NEW GAME</strong> 重来。
+            </p>
+          </article>
+        </div>
+      </section>
+      <section class="machine">
+        <div class="plate">
+          <span>EDSAC / DISPLAY TUBE</span>
+          <div class="plate-meta">
+            <span class="mode-state" id="mode-state">DOCUMENTED MODE</span
+            ><span>UNIT 0002</span>
+          </div>
+        </div>
+        <div class="machine-body">
+          <div class="readout">
+            <div class="readout-head">
+              <span>35 × 16 DISPLAY APPROXIMATION</span
+              ><span id="turn-label">PLAYER TO MOVE</span>
+            </div>
+            <div class="crt">
+              <div class="crt-grid" id="board" aria-label="OXO 棋盘"></div>
+            </div>
+            <div class="crt-caption">POSITION: 1 2 3 / 4 5 6 / 7 8 9</div>
+          </div>
+          <div class="console-row">
+            <section class="dial-panel">
+              <span class="control-label"
+                >ROTARY SELECTOR / CHOOSE A POSITION</span
+              >
+              <div class="dial-wrap">
+                <div class="dial" id="dial" aria-label="位置拨号盘"></div>
+                <p class="dial-note">
+                  <strong>拨号：</strong
+                  >选择一个空格，等待拨盘回位，再提交落子。数字不是快捷键，而是这台机器唯一的落子入口。
+                </p>
+              </div>
+            </section>
+            <section class="status-panel">
+              <span class="control-label">SELECTED POSITION</span>
+              <div class="status-value" id="selection">POSITION 5</div>
+              <div class="historical-control" id="first-move">
+                <button class="button primary" id="player-first" type="button">
+                  YOU START</button
+                ><button class="button" id="edsac-first" type="button">
+                  EDSAC STARTS
+                </button>
+              </div>
+              <button class="button primary" id="commit" type="button">
+                COMMIT MOVE</button
+              ><button class="button" id="reset" type="button">NEW GAME</button>
+            </section>
+          </div>
+          <p class="message" id="message" role="status">
+            先选择谁走第一步；轮到你时，用拨号盘选位并提交。
+          </p>
+        </div>
+      </section>
+      <section class="modifications" aria-labelledby="oxo-modifications">
+        <div class="modifications-head">
+          <h2 id="oxo-modifications">MODIFICATIONS / 现代辅助</h2>
+        </div>
+        <div class="mod-options">
+          <label class="mod-option"
+            ><input id="easy-ai" type="checkbox" /><span
+              ><b>CASUAL AI</b>机器随机选择合法位置，不保证最佳策略。</span
+            ></label
+          ><label class="mod-option"
+            ><input id="direct-input" type="checkbox" /><span
+              ><b>DIRECT INPUT</b>允许直接点击显示管棋盘落子。</span
+            ></label
+          ><label class="mod-option"
+            ><input id="hint" type="checkbox" /><span
+              ><b>MOVE HINT</b>在棋盘中标出推荐位置。</span
+            ></label
+          >
+        </div>
+        <p class="mod-note">
+          这些功能属于网页辅助，1952
+          年的操作流程没有它们。任意开关开启后，铭牌会持续显示 MODIFIED MODE。
+        </p>
+      </section>
+      <section class="references" aria-labelledby="oxo-references">
+        <h2 id="oxo-references">参考资料 / SOURCES USED</h2>
+        <p>
+          本页依据博物馆条目确认作者、EDSAC
+          显示方式、先手选择和电话拨号盘输入。完美策略与界面动画属于网页重建。资料已于
+          2026-08-17 检查可访问。
+        </p>
+        <ul class="reference-list">
+          <li>
+            <a
+              href="https://www.computerhistory.org/timeline/1952/"
+              target="_blank"
+              rel="noopener"
+              >Computer History Museum: 1952</a
+            ><span
+              >OXO 专条，记载 A. S.
+              Douglas、EDSAC、阴极射线管显示、先手选择及旋转电话拨号盘输入。</span
+            >
+          </li>
+        </ul>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <span>EXHIBIT 02 · DOCUMENTED RECONSTRUCTION</span
+      ><span class="site-credit"
+        >研究、设计与实现：GPT 5.6 Sol · GPT 5.6 Terra · DeepSeek V4 Flash
+        0731</span
+      >
+    </footer>
+    <script src="../assets/js/oxo.js"></script>
+  </body>
+</html>

@@ -1,316 +1,1232 @@
 <!doctype html>
 <html lang="zh-CN">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kill the Bit | 可玩界面档案馆</title>
-<meta name="description" content="在浏览器中重建 Altair 8800 前面板游戏 Kill the Bit 的灯、开关与机器周期。">
-<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../assets/css/station.css">
-<link rel="stylesheet" href="../assets/css/machine-games.css">
-<style>
-:root { --edge:#566565; --ink:#dce7e2; --muted:#83918e; --green:#73e38c; --red:#ff5644; --amber:#f2bb4d; }
-* { box-sizing:border-box; }
-body { min-height:100vh; margin:0; padding:30px 0 0; background:radial-gradient(900px 500px at 50% -100px,#293333,#0a0f0f 70%); color:var(--ink); font:14px/1.55 "Segoe UI",Arial,sans-serif; }
-body::before { content:""; position:fixed; inset:0; pointer-events:none; opacity:.09; background:repeating-linear-gradient(0deg,transparent 0 2px,#fff 3px); }
-.shell { width:min(1160px,90%); margin:auto; }
-.eyebrow,.mono { font-family:"Courier New",monospace; letter-spacing:.13em; text-transform:uppercase; }
-.page-header { display:flex; align-items:end; justify-content:space-between; gap:20px; margin-bottom:18px; }
-.eyebrow { color:var(--amber); font-size:11px; }
-h1 { margin:2px 0 0; font:700 clamp(30px,5vw,54px)/.95 "Courier New",monospace; letter-spacing:.08em; text-shadow:0 0 18px #8de6b144; }
-.header-meta { color:var(--muted); text-align:right; font:11px/1.55 "Courier New",monospace; letter-spacing:.08em; }
-.machine { overflow:hidden; border:1px solid var(--edge); background:linear-gradient(135deg,#273132,#111718 50%,#141a1b); box-shadow:0 28px 68px #000b,inset 0 1px #ffffff12; }
-.nameplate { display:flex; align-items:center; justify-content:space-between; gap:14px; padding:13px 20px; background:linear-gradient(#c0c8c0,#7e8982); border-bottom:1px solid #0b1010; color:#14201d; }
-.nameplate strong { display:block; font:700 20px "Courier New",monospace; letter-spacing:.13em; }
-.nameplate small { font:10px "Courier New",monospace; letter-spacing:.12em; }
-.serial { text-align:right; font:10px/1.5 "Courier New",monospace; }
-.instrument-row { display:grid; grid-template-columns:1fr auto 1fr; gap:18px; align-items:center; padding:18px 22px 13px; }
-.indicators { display:flex; gap:14px; flex-wrap:wrap; }
-.indicator { display:flex; align-items:center; gap:6px; color:#98a6a2; font:11px "Courier New",monospace; letter-spacing:.1em; }
-.indicator i { width:8px; height:8px; border-radius:50%; background:#374240; box-shadow:inset 0 1px 2px #000; }
-.indicator.power i { background:var(--green); box-shadow:0 0 9px var(--green); }.indicator.run i { background:var(--red); box-shadow:0 0 8px var(--red); }.indicator.run.paused i { background:#434d4b; box-shadow:none; }
-.readout { min-width:225px; padding:7px 15px; border:1px solid #080d0d; background:#090d0d; text-align:center; color:var(--green); box-shadow:inset 0 0 15px #000; font:700 18px "Courier New",monospace; letter-spacing:.1em; text-shadow:0 0 8px #73e38c99; }
-.readout small { display:block; color:#71807b; font-size:9px; letter-spacing:.15em; text-shadow:none; }
-.counter { color:#83918e; text-align:right; font:11px/1.45 "Courier New",monospace; letter-spacing:.09em; }.counter b { display:block; color:#e1ebe6; font-size:20px; }
-.game-panel { margin:0 22px 19px; padding:22px 14px 18px; border:1px solid #090e0e; background:#101617; box-shadow:inset 0 2px 14px #000,0 1px #ffffff0b; }
-.bus-label { margin:0 0 17px; text-align:center; color:#74817e; font:10px "Courier New",monospace; letter-spacing:.17em; }
-.bits-scroll { overflow-x:auto; padding:2px 2px 8px; scrollbar-color:#52605d #0a0f0f; scrollbar-width:thin; overscroll-behavior-inline:contain; }
-.bits { display:grid; grid-template-columns:repeat(var(--lamp-count,8),minmax(38px,1fr)); gap:clamp(5px,1.2vw,16px); min-width:var(--bits-min-width,0); max-width:900px; margin:auto; }
-.bit { display:flex; flex-direction:column; align-items:center; min-width:0; }
-.lamp { position:relative; width:min(66px,100%); aspect-ratio:1; border:3px solid #080a0a; border-radius:50%; background:radial-gradient(circle at 44% 34%,#4b5553,#101515 66%); box-shadow:inset 0 4px 9px #000,0 1px #ffffff14; transition:filter .12s; }.lamp::after { content:""; position:absolute; inset:8px; border-radius:50%; background:#1d2524; box-shadow:inset 0 0 8px #000; }
-.lamp.active::after { background:radial-gradient(circle at 48% 36%,#ffd6ce,#ff5644 57%,#891b11); box-shadow:0 0 21px 5px #ff5644a0; }.lamp.hit::after { background:radial-gradient(circle at 48% 36%,#d9ffe1,#73e38c 57%,#196f36); box-shadow:0 0 23px 6px #73e38ca0; }.lamp.miss::after { background:radial-gradient(circle at 48% 36%,#fff0c4,#f2bb4d 57%,#80580e); box-shadow:0 0 22px 5px #f2bb4d99; }
-.toggle { position:relative; width:30px; height:66px; margin-top:17px; border:1px solid #040606; border-radius:5px; background:#080b0b; box-shadow:inset 0 2px 7px #000; cursor:pointer; }.toggle:focus-visible { outline:2px solid var(--amber); outline-offset:3px; }.toggle::before { content:""; position:absolute; top:7px; bottom:7px; left:50%; width:11px; transform:translateX(-50%); border-radius:3px; background:#020303; }.handle { position:absolute; bottom:6px; left:50%; width:10px; height:41px; transform:translateX(-50%); border-radius:3px; background:linear-gradient(90deg,#75807d,#f1f6ef 45%,#a8b2ad); box-shadow:0 0 4px #000; transition:bottom .1s; }.toggle.up .handle { bottom:18px; }
-.bit-label,.switch-state { margin-top:8px; font:11px "Courier New",monospace; letter-spacing:.12em; }.switch-state { margin-top:3px; color:#5f6d69; font-size:9px; }.switch-state.up { color:var(--green); }
-.controls { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px; padding:15px 22px 20px; border-top:1px solid #ffffff0c; }.control-left,.control-right { display:flex; align-items:center; flex-wrap:wrap; gap:10px; }.control-label { color:#899793; font:11px "Courier New",monospace; letter-spacing:.1em; }.range { accent-color:var(--amber); width:92px; }.range:disabled { opacity:.42; cursor:not-allowed; }.value { min-width:44px; color:var(--amber); font:700 13px "Courier New",monospace; }.button { border:1px solid #4a5a56; border-radius:3px; padding:8px 11px; background:#1a2323; color:#dbe7e1; cursor:pointer; font:11px "Courier New",monospace; letter-spacing:.08em; }.button:hover { border-color:#9cafa8; }.button.primary,.button.active { border-color:#e0aa40; background:#e8b24a; color:#18201d; }.button:disabled { opacity:.45; cursor:not-allowed; }.mode-group { display:flex; gap:0; }.mode-group .button { border-radius:0; }.mode-group .button:first-child { border-radius:3px 0 0 3px; }.mode-group .button:last-child { border-radius:0 3px 3px 0; }.control-stack { display:flex; align-items:center; gap:7px; }
-.message { min-height:25px; padding:0 22px 17px; color:#afbbb6; font:12px "Courier New",monospace; letter-spacing:.04em; }.message.good { color:var(--green); }.message.bad { color:var(--amber); }
-.info { display:grid; grid-template-columns:1.1fr .9fr; gap:18px; margin-top:21px; }.info article { padding:19px 21px; border-top:2px solid #465754; background:#111718; }.info h2 { margin:0 0 10px; font:700 14px "Courier New",monospace; letter-spacing:.12em; }.info p { margin:0; color:#97a49f; font-size:13px; }.info p + p { margin-top:10px; }.info strong { color:#e0e9e4; } footer { margin-top:24px; color:#61706c; text-align:center; font:11px "Courier New",monospace; } footer a { color:#99aea7; }
-.site-nav { margin:-30px 0 28px; min-height:58px; padding:0 max(5%,calc((100% - 1160px) / 2)); }
-.exhibit-intro { display:grid; grid-template-columns:1.1fr .9fr; gap:18px; margin:0 0 22px; }
-.exhibit-intro article { padding:20px 21px; border-top:2px solid #465754; background:#111718; }
-.exhibit-intro h2 { margin:0 0 10px; color:#e1ebe6; font:700 14px "Courier New",monospace; letter-spacing:.12em; }
-.exhibit-intro p { margin:0; color:#aebbb5; font-size:13px; }.exhibit-intro p + p { margin-top:9px; }
-.play-steps { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:13px; }.play-step { padding:8px; border:1px solid #3b4b47; color:#aebbb5; font:11px/1.45 "Courier New",monospace; }.play-step b { display:block; margin-bottom:3px; color:#f2bb4d; font-size:12px; }
-@media (max-width:720px) { body{padding:18px 0 0}.site-nav{margin:-18px 0 23px;padding:0 5vw}.site-nav-links a{padding:0 7px;font-size:9px}.page-header{align-items:start;flex-direction:column}.header-meta{text-align:left}.instrument-row{grid-template-columns:1fr}.readout{justify-self:start}.counter{text-align:left}.game-panel{margin-left:10px;margin-right:10px;padding-left:7px;padding-right:7px}.bits{gap:4px}.toggle{width:24px;height:58px}.handle{width:8px;height:35px}.info,.exhibit-intro{grid-template-columns:1fr}.play-steps{grid-template-columns:1fr}.controls,.message{padding-left:13px;padding-right:13px} }
-@media (max-width:720px) { .site-nav{padding-left:5%;padding-right:5%} }
-</style>
-</head>
-<body>
-<nav class="site-nav" aria-label="主导航">
-  <div class="site-brand-group"><a class="site-brand" href="../index.html">UNPLAYABLE <span>/</span> ARCHIVE</a><span class="site-count">EXHIBIT 01 / 04</span></div>
-  <div class="site-nav-links"><a href="../index.html">首页</a><a href="../index.html#collection">馆藏</a><a href="../index.html#method">方法</a></div>
-</nav>
-<main class="shell">
-  <header class="page-header"><div><div class="eyebrow">EXHIBIT 01 / ALTAIR 8800 FRONT PANEL GAME</div><h1>KILL THE BIT</h1></div><div class="header-meta">DEAN McDANIEL · 1975<br>DOCUMENTED RECONSTRUCTION</div></header>
-  <section class="exhibit-intro" aria-label="展品说明">
-    <article><h2>前面板上的反应游戏</h2><p>1975 年的 Altair 8800 主要通过面板上的灯和拨动开关与操作者交流。<strong>Kill the Bit</strong> 把这套维护机器的操作变成了游戏：你看灯、预判移动，并在恰当时刻拨动开关。</p><p>亮灯代表正在寄存器中移动的目标。灯位每推进一次都会向右轮转；开关拨到 UP 时，机器读取对应位置。</p></article>
-    <article><h2>玩法概览</h2><p>默认从 8 位寄存器和单个移动位（bit）开始。你要观察灯位，在目标经过对应开关时短暂拨到 <strong>UP</strong>；拨中会清除目标，拨空会通过异或运算产生新的亮位。</p><p>原程序持续循环运行，清空寄存器后也不宣布胜负。完整操作顺序和结束方式见下方试玩指南。</p></article>
-  </section>
-  <section class="play-guide" aria-labelledby="kill-guide"><div class="play-guide-head"><h2 id="kill-guide">第一次试玩 / 4 STEPS</h2><p class="play-guide-lede">先按原始流程玩一局，再打开维护舱里的现代扩展。</p></div><div class="guide-grid"><article class="guide-step"><b>01 / START</b><p>保留默认的 <strong>8 LAMPS · 1 START · 3.10 Hz</strong>，按 <strong>START</strong>。红灯就是正在移动的目标位。</p></article><article class="guide-step"><b>02 / FOLLOW</b><p>从左侧高位向右侧低位观察红灯。它每个机器周期移动一格，越过最右端后回到最左端。</p></article><article class="guide-step"><b>03 / STRIKE</b><p>红灯到某一位时，把同一位的开关拨到 <strong>UP</strong>。HOLD 要按住，TOGGLE 再点一次才回落；拨中会清掉目标位。</p></article><article class="guide-step"><b>04 / READ RESULT</b><p>拨动暗位会通过异或运算产生新的亮位。原始程序没有自动胜负，想结束一局请手动按 <strong>RESET</strong>，或打开 <strong>GAME ENDING</strong>。</p></article></div></section>
-  <section class="machine" aria-label="Kill the Bit front panel">
-    <div class="nameplate"><div><strong>KILL THE BIT</strong><small>ROTATING BIT INTERCEPTOR</small></div><div class="serial"><span class="mode-state" id="mode-state">DOCUMENTED MODE</span><br><span id="register-mode">ALTAIR 8-BIT REGISTER</span> · UNIT 01</div></div>
-    <div class="instrument-row"><div class="indicators"><span class="indicator power"><i></i>PWR</span><span class="indicator run paused" id="run-light"><i></i>RUN</span></div><div class="readout"><small>ACTIVE TARGETS</small><span id="register">--------</span></div><div class="counter">TARGETS<b id="target-count">0 / 8</b></div></div>
-    <div class="game-panel"><p class="bus-label">// HIGH BIT LEFT · TARGETS MOVE RIGHT · SWITCH UP TO STRIKE //</p><div class="bits-scroll"><div class="bits" id="bits" aria-label="Data switches"></div></div></div>
-    <div class="controls"><div class="control-left"><div class="control-stack" id="lamp-control" hidden><label class="control-label" for="lamp-count">LAMPS</label><input class="range" id="lamp-count" type="range" min="4" max="16" value="8"><output class="value" id="lamp-value" for="lamp-count">8</output></div><div class="control-stack" id="opening-control" hidden><label class="control-label" for="initial-count">START</label><input class="range" id="initial-count" type="range" min="1" max="8" value="1"><output class="value" id="initial-value" for="initial-count">1</output></div><div class="control-stack" id="rate-control" hidden><label class="control-label" for="speed">RATE</label><input class="range" id="speed" type="range" min="1.25" max="8.35" value="3.10" step="0.05"><output class="value" id="speed-value" for="speed">3.10 Hz</output></div></div><div class="control-right"><div class="mode-group" aria-label="Control mode"><button class="button active" id="hold-mode" type="button" aria-pressed="true">HOLD</button><button class="button" id="toggle-mode" type="button" aria-pressed="false">TOGGLE</button></div><button class="button primary" id="start" type="button">START</button><button class="button" id="reset" type="button">RESET</button></div></div>
-  <div class="message" id="message" role="status">设置灯数、起始亮位和速率，然后按 START。</div>
-  </section>
-  <section class="modifications" aria-labelledby="kill-modifications"><div class="modifications-head"><h2 id="kill-modifications">MODIFICATIONS / 现代扩展</h2></div><div class="mod-options"><label class="mod-option"><input id="mod-extended" type="checkbox"><span><b>EXTENDED REGISTER</b>允许 4 至 16 位寄存器。</span></label><label class="mod-option"><input id="mod-random" type="checkbox"><span><b>RANDOM OPENING</b>允许随机位置与多个亮位起局。</span></label><label class="mod-option"><input id="mod-rate" type="checkbox"><span><b>VARIABLE RATE</b>解除 RATE 调节锁定。</span></label><label class="mod-option"><input id="mod-instant" type="checkbox"><span><b>INSTANT INPUT</b>按下时立即采样，不等待周期。</span></label><label class="mod-option"><input id="mod-ending" type="checkbox"><span><b>GAME ENDING</b>全灭或全亮时停止并判定结果。</span></label></div><p class="mod-note">这些扩展全部默认关闭。任意开关开启后，机器铭牌会持续显示 MODIFIED MODE。</p></section>
-  <section class="info"><article><h2>开关怎样影响寄存器</h2><p>每个周期，机器先读取八枚开关，把开关状态与当前位图案进行异或（XOR）运算，再将结果循环右移。于是，拨中亮灯会把该位清零；拨中暗灯会产生新的亮位。</p><p><strong>操作：</strong>HOLD 模式下按住鼠标、空格或 Enter 即上拨，松开即回落。TOGGLE 模式则需要再次点击才能回落。原始说明要求快速拨动，不要让开关持续停在 UP。</p></article><article><h2>默认复原与现代修改</h2><p>默认固定为 Altair 的 8 位 D7-D0、左侧单亮位起局，并只在机器周期采样。位宽、随机开局和即时采样属于默认关闭的现代扩展。</p><p>紧接机身的维护舱功能全部默认关闭。打开任意一项后，机器铭牌会持续显示 <strong>MODIFIED MODE</strong>。</p></article></section>
-  <section class="references" aria-labelledby="kill-references"><h2 id="kill-references">参考资料 / SOURCES USED</h2><p>本页按程序清单复原初始值、开关采样、异或运算和循环右移；Altair 手册用于核对前面板名称与操作语境。两份资料均已于 2026-08-17 检查可访问。</p><ul class="reference-list"><li><a href="https://retrobyte.de/kill-the-bit.html" target="_blank" rel="noopener">KILLBITS.PRN 程序清单</a><span>保存 Dean McDaniel 于 1975 年 5 月 15 日署名的 8080 清单、操作说明和八进制输入码。</span></li><li><a href="https://altairclone.com/downloads/manuals/Altair%208800%20Operator%27s%20Manual.pdf" target="_blank" rel="noopener">Altair 8800 Operator's Manual</a><span>MITS 原操作手册扫描，用于核对地址灯、数据开关和前面板操作术语。</span></li></ul></section>
-</main>
-<footer class="site-footer"><span>EXHIBIT 01 · DOCUMENTED RECONSTRUCTION</span><span class="site-credit">研究、设计与实现：GPT 5.6 Sol · GPT 5.6 Terra · DeepSeek V4 Flash 0731</span></footer>
-<script>
-(() => {
-  const bits = document.querySelector("#bits");
-  const register = document.querySelector("#register");
-  const registerMode = document.querySelector("#register-mode");
-  const targetCount = document.querySelector("#target-count");
-  const message = document.querySelector("#message");
-  const start = document.querySelector("#start");
-  const reset = document.querySelector("#reset");
-  const lampCount = document.querySelector("#lamp-count");
-  const lampValue = document.querySelector("#lamp-value");
-  const lampControl = document.querySelector("#lamp-control");
-  const initial = document.querySelector("#initial-count");
-  const initialValue = document.querySelector("#initial-value");
-  const openingControl = document.querySelector("#opening-control");
-  const speed = document.querySelector("#speed");
-  const speedValue = document.querySelector("#speed-value");
-  const rateControl = document.querySelector("#rate-control");
-  const holdMode = document.querySelector("#hold-mode");
-  const toggleMode = document.querySelector("#toggle-mode");
-  const runLight = document.querySelector("#run-light");
-  const modExtended = document.querySelector("#mod-extended");
-  const modRandom = document.querySelector("#mod-random");
-  const modRate = document.querySelector("#mod-rate");
-  const modInstant = document.querySelector("#mod-instant");
-  const modEnding = document.querySelector("#mod-ending");
-  const modeState = document.querySelector("#mode-state");
-  let cells = [];
-  let running = false;
-  let timer;
-  let controlMode = "hold";
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Kill the Bit | 可玩界面档案馆</title>
+    <meta
+      name="description"
+      content="在浏览器中重建 Altair 8800 前面板游戏 Kill the Bit 的灯、开关与机器周期。"
+    />
+    <link rel="icon" href="../assets/icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../assets/css/station.css" />
+    <link rel="stylesheet" href="../assets/css/machine-games.css" />
+    <style>
+      :root {
+        --edge: #566565;
+        --ink: #dce7e2;
+        --muted: #83918e;
+        --green: #73e38c;
+        --red: #ff5644;
+        --amber: #f2bb4d;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        min-height: 100vh;
+        margin: 0;
+        padding: 30px 0 0;
+        background: radial-gradient(
+          900px 500px at 50% -100px,
+          #293333,
+          #0a0f0f 70%
+        );
+        color: var(--ink);
+        font:
+          14px/1.55 "Segoe UI",
+          Arial,
+          sans-serif;
+      }
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        opacity: 0.09;
+        background: repeating-linear-gradient(
+          0deg,
+          transparent 0 2px,
+          #fff 3px
+        );
+      }
+      .shell {
+        width: min(1160px, 90%);
+        margin: auto;
+      }
+      .eyebrow,
+      .mono {
+        font-family: "Courier New", monospace;
+        letter-spacing: 0.13em;
+        text-transform: uppercase;
+      }
+      .page-header {
+        display: flex;
+        align-items: end;
+        justify-content: space-between;
+        gap: 20px;
+        margin-bottom: 18px;
+      }
+      .eyebrow {
+        color: var(--amber);
+        font-size: 11px;
+      }
+      h1 {
+        margin: 2px 0 0;
+        font:
+          700 clamp(30px, 5vw, 54px)/0.95 "Courier New",
+          monospace;
+        letter-spacing: 0.08em;
+        text-shadow: 0 0 18px #8de6b144;
+      }
+      .header-meta {
+        color: var(--muted);
+        text-align: right;
+        font:
+          11px/1.55 "Courier New",
+          monospace;
+        letter-spacing: 0.08em;
+      }
+      .machine {
+        overflow: hidden;
+        border: 1px solid var(--edge);
+        background: linear-gradient(135deg, #273132, #111718 50%, #141a1b);
+        box-shadow:
+          0 28px 68px #000b,
+          inset 0 1px #ffffff12;
+      }
+      .nameplate {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        padding: 13px 20px;
+        background: linear-gradient(#c0c8c0, #7e8982);
+        border-bottom: 1px solid #0b1010;
+        color: #14201d;
+      }
+      .nameplate strong {
+        display: block;
+        font:
+          700 20px "Courier New",
+          monospace;
+        letter-spacing: 0.13em;
+      }
+      .nameplate small {
+        font:
+          10px "Courier New",
+          monospace;
+        letter-spacing: 0.12em;
+      }
+      .serial {
+        text-align: right;
+        font:
+          10px/1.5 "Courier New",
+          monospace;
+      }
+      .instrument-row {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        gap: 18px;
+        align-items: center;
+        padding: 18px 22px 13px;
+      }
+      .indicators {
+        display: flex;
+        gap: 14px;
+        flex-wrap: wrap;
+      }
+      .indicator {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        color: #98a6a2;
+        font:
+          11px "Courier New",
+          monospace;
+        letter-spacing: 0.1em;
+      }
+      .indicator i {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #374240;
+        box-shadow: inset 0 1px 2px #000;
+      }
+      .indicator.power i {
+        background: var(--green);
+        box-shadow: 0 0 9px var(--green);
+      }
+      .indicator.run i {
+        background: var(--red);
+        box-shadow: 0 0 8px var(--red);
+      }
+      .indicator.run.paused i {
+        background: #434d4b;
+        box-shadow: none;
+      }
+      .readout {
+        min-width: 225px;
+        padding: 7px 15px;
+        border: 1px solid #080d0d;
+        background: #090d0d;
+        text-align: center;
+        color: var(--green);
+        box-shadow: inset 0 0 15px #000;
+        font:
+          700 18px "Courier New",
+          monospace;
+        letter-spacing: 0.1em;
+        text-shadow: 0 0 8px #73e38c99;
+      }
+      .readout small {
+        display: block;
+        color: #71807b;
+        font-size: 9px;
+        letter-spacing: 0.15em;
+        text-shadow: none;
+      }
+      .counter {
+        color: #83918e;
+        text-align: right;
+        font:
+          11px/1.45 "Courier New",
+          monospace;
+        letter-spacing: 0.09em;
+      }
+      .counter b {
+        display: block;
+        color: #e1ebe6;
+        font-size: 20px;
+      }
+      .game-panel {
+        margin: 0 22px 19px;
+        padding: 22px 14px 18px;
+        border: 1px solid #090e0e;
+        background: #101617;
+        box-shadow:
+          inset 0 2px 14px #000,
+          0 1px #ffffff0b;
+      }
+      .bus-label {
+        margin: 0 0 17px;
+        text-align: center;
+        color: #74817e;
+        font:
+          10px "Courier New",
+          monospace;
+        letter-spacing: 0.17em;
+      }
+      .bits-scroll {
+        overflow-x: auto;
+        padding: 24px 2px 24px;
+        scrollbar-color: #52605d #0a0f0f;
+        scrollbar-width: thin;
+        overscroll-behavior-inline: contain;
+      }
+      .bits {
+        display: grid;
+        grid-template-columns: repeat(var(--lamp-count, 8), minmax(38px, 1fr));
+        gap: clamp(5px, 1.2vw, 16px);
+        min-width: var(--bits-min-width, 0);
+        max-width: 900px;
+        margin: auto;
+      }
+      .bit {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        min-width: 0;
+      }
+      .lamp {
+        position: relative;
+        width: min(66px, 100%);
+        aspect-ratio: 1;
+        border: 3px solid #080a0a;
+        border-radius: 50%;
+        background: radial-gradient(circle at 44% 34%, #4b5553, #101515 66%);
+        box-shadow:
+          inset 0 4px 9px #000,
+          0 1px #ffffff14;
+        transition: filter 0.12s;
+      }
+      .lamp::after {
+        content: "";
+        position: absolute;
+        inset: 8px;
+        border-radius: 50%;
+        background: #1d2524;
+        box-shadow: inset 0 0 8px #000;
+      }
+      .lamp.active::after {
+        background: radial-gradient(
+          circle at 48% 36%,
+          #ffd6ce,
+          #ff5644 57%,
+          #891b11
+        );
+        box-shadow: 0 0 21px 5px #ff5644a0;
+      }
+      .lamp.hit::after {
+        background: radial-gradient(
+          circle at 48% 36%,
+          #d9ffe1,
+          #73e38c 57%,
+          #196f36
+        );
+        box-shadow: 0 0 23px 6px #73e38ca0;
+      }
+      .lamp.miss::after {
+        background: radial-gradient(
+          circle at 48% 36%,
+          #fff0c4,
+          #f2bb4d 57%,
+          #80580e
+        );
+        box-shadow: 0 0 22px 5px #f2bb4d99;
+      }
+      .toggle {
+        position: relative;
+        width: 30px;
+        height: 66px;
+        margin-top: 17px;
+        border: 1px solid #040606;
+        border-radius: 5px;
+        background: #080b0b;
+        box-shadow: inset 0 2px 7px #000;
+        cursor: pointer;
+      }
+      .toggle:focus-visible {
+        outline: 2px solid var(--amber);
+        outline-offset: 3px;
+      }
+      .toggle::before {
+        content: "";
+        position: absolute;
+        top: 7px;
+        bottom: 7px;
+        left: 50%;
+        width: 11px;
+        transform: translateX(-50%);
+        border-radius: 3px;
+        background: #020303;
+      }
+      .handle {
+        position: absolute;
+        bottom: 6px;
+        left: 50%;
+        width: 10px;
+        height: 41px;
+        transform: translateX(-50%);
+        border-radius: 3px;
+        background: linear-gradient(90deg, #75807d, #f1f6ef 45%, #a8b2ad);
+        box-shadow: 0 0 4px #000;
+        transition: bottom 0.1s;
+      }
+      .toggle.up .handle {
+        bottom: 18px;
+      }
+      .bit-label,
+      .switch-state {
+        margin-top: 8px;
+        font:
+          11px "Courier New",
+          monospace;
+        letter-spacing: 0.12em;
+      }
+      .switch-state {
+        margin-top: 3px;
+        color: #5f6d69;
+        font-size: 9px;
+      }
+      .switch-state.up {
+        color: var(--green);
+      }
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        padding: 15px 22px 20px;
+        border-top: 1px solid #ffffff0c;
+      }
+      .control-left,
+      .control-right {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      .control-label {
+        color: #899793;
+        font:
+          11px "Courier New",
+          monospace;
+        letter-spacing: 0.1em;
+      }
+      .range {
+        accent-color: var(--amber);
+        width: 92px;
+      }
+      .range:disabled {
+        opacity: 0.42;
+        cursor: not-allowed;
+      }
+      .value {
+        min-width: 44px;
+        color: var(--amber);
+        font:
+          700 13px "Courier New",
+          monospace;
+      }
+      .button {
+        border: 1px solid #4a5a56;
+        border-radius: 3px;
+        padding: 8px 11px;
+        background: #1a2323;
+        color: #dbe7e1;
+        cursor: pointer;
+        font:
+          11px "Courier New",
+          monospace;
+        letter-spacing: 0.08em;
+      }
+      .button:hover {
+        border-color: #9cafa8;
+      }
+      .button.primary,
+      .button.active {
+        border-color: #e0aa40;
+        background: #e8b24a;
+        color: #18201d;
+      }
+      .button:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+      .mode-group {
+        display: flex;
+        gap: 0;
+      }
+      .mode-group .button {
+        border-radius: 0;
+      }
+      .mode-group .button:first-child {
+        border-radius: 3px 0 0 3px;
+      }
+      .mode-group .button:last-child {
+        border-radius: 0 3px 3px 0;
+      }
+      .control-stack {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+      }
+      .message {
+        min-height: 25px;
+        padding: 0 22px 17px;
+        color: #afbbb6;
+        font:
+          12px "Courier New",
+          monospace;
+        letter-spacing: 0.04em;
+      }
+      .message.good {
+        color: var(--green);
+      }
+      .message.bad {
+        color: var(--amber);
+      }
+      .info {
+        display: grid;
+        grid-template-columns: 1.1fr 0.9fr;
+        gap: 18px;
+        margin-top: 21px;
+      }
+      .info article {
+        padding: 19px 21px;
+        border-top: 2px solid #465754;
+        background: #111718;
+      }
+      .info h2 {
+        margin: 0 0 10px;
+        font:
+          700 14px "Courier New",
+          monospace;
+        letter-spacing: 0.12em;
+      }
+      .info p {
+        margin: 0;
+        color: #97a49f;
+        font-size: 13px;
+      }
+      .info p + p {
+        margin-top: 10px;
+      }
+      .info strong {
+        color: #e0e9e4;
+      }
+      footer {
+        margin-top: 24px;
+        color: #61706c;
+        text-align: center;
+        font:
+          11px "Courier New",
+          monospace;
+      }
+      footer a {
+        color: #99aea7;
+      }
+      .site-nav {
+        margin: -30px 0 28px;
+        min-height: 58px;
+        padding: 0 max(5%, calc((100% - 1160px) / 2));
+      }
+      .exhibit-intro {
+        display: grid;
+        grid-template-columns: 1.1fr 0.9fr;
+        gap: 18px;
+        margin: 0 0 22px;
+      }
+      .exhibit-intro article {
+        padding: 20px 21px;
+        border-top: 2px solid #465754;
+        background: #111718;
+      }
+      .exhibit-intro h2 {
+        margin: 0 0 10px;
+        color: #e1ebe6;
+        font:
+          700 14px "Courier New",
+          monospace;
+        letter-spacing: 0.12em;
+      }
+      .exhibit-intro p {
+        margin: 0;
+        color: #aebbb5;
+        font-size: 13px;
+      }
+      .exhibit-intro p + p {
+        margin-top: 9px;
+      }
+      .play-steps {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+        margin-top: 13px;
+      }
+      .play-step {
+        padding: 8px;
+        border: 1px solid #3b4b47;
+        color: #aebbb5;
+        font:
+          11px/1.45 "Courier New",
+          monospace;
+      }
+      .play-step b {
+        display: block;
+        margin-bottom: 3px;
+        color: #f2bb4d;
+        font-size: 12px;
+      }
+      @media (max-width: 720px) {
+        body {
+          padding: 18px 0 0;
+        }
+        .site-nav {
+          margin: -18px 0 23px;
+          padding: 0 5vw;
+        }
+        .site-nav-links a {
+          padding: 0 7px;
+          font-size: 9px;
+        }
+        .page-header {
+          align-items: start;
+          flex-direction: column;
+        }
+        .header-meta {
+          text-align: left;
+        }
+        .instrument-row {
+          grid-template-columns: 1fr;
+        }
+        .readout {
+          justify-self: start;
+        }
+        .counter {
+          text-align: left;
+        }
+        .game-panel {
+          margin-left: 10px;
+          margin-right: 10px;
+          padding-left: 7px;
+          padding-right: 7px;
+        }
+        .bits {
+          gap: 4px;
+        }
+        .toggle {
+          width: 24px;
+          height: 58px;
+        }
+        .handle {
+          width: 8px;
+          height: 35px;
+        }
+        .info,
+        .exhibit-intro {
+          grid-template-columns: 1fr;
+        }
+        .play-steps {
+          grid-template-columns: 1fr;
+        }
+        .controls,
+        .message {
+          padding-left: 13px;
+          padding-right: 13px;
+        }
+      }
+      @media (max-width: 720px) {
+        .site-nav {
+          padding-left: 5%;
+          padding-right: 5%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="site-nav" aria-label="主导航">
+      <div class="site-brand-group">
+        <a class="site-brand" href="../index.html"
+          >UNPLAYABLE <span>/</span> ARCHIVE</a
+        ><span class="site-count">EXHIBIT 01 / 04</span>
+      </div>
+      <div class="site-nav-links">
+        <a href="../index.html">首页</a
+        ><a href="../index.html#collection">馆藏</a
+        ><a href="../index.html#method">方法</a>
+      </div>
+    </nav>
+    <main class="shell">
+      <header class="page-header">
+        <div>
+          <div class="eyebrow">EXHIBIT 01 / ALTAIR 8800 FRONT PANEL GAME</div>
+          <h1>KILL THE BIT</h1>
+        </div>
+        <div class="header-meta">
+          DEAN McDANIEL · 1975<br />DOCUMENTED RECONSTRUCTION
+        </div>
+      </header>
+      <section class="exhibit-intro" aria-label="展品说明">
+        <article>
+          <h2>前面板上的反应游戏</h2>
+          <p>
+            1975 年的 Altair 8800
+            主要通过面板上的灯和拨动开关与操作者交流。<strong
+              >Kill the Bit</strong
+            >
+            把这套维护机器的操作变成了游戏：你看灯、预判移动，并在恰当时刻拨动开关。
+          </p>
+          <p>
+            亮灯代表正在寄存器中移动的目标。灯位每推进一次都会向右轮转；开关拨到
+            UP 时，机器读取对应位置。
+          </p>
+        </article>
+        <article>
+          <h2>玩法概览</h2>
+          <p>
+            默认从 8
+            位寄存器和单个移动位（bit）开始。你要观察灯位，在目标经过对应开关时短暂拨到
+            <strong>UP</strong
+            >；拨中会清除目标，拨空会通过异或运算产生新的亮位。
+          </p>
+          <p>
+            原程序持续循环运行，清空寄存器后也不宣布胜负。完整操作顺序和结束方式见下方试玩指南。
+          </p>
+        </article>
+      </section>
+      <section class="play-guide" aria-labelledby="kill-guide">
+        <div class="play-guide-head">
+          <h2 id="kill-guide">第一次试玩 / 4 STEPS</h2>
+          <p class="play-guide-lede">
+            先按原始流程玩一局，再打开维护舱里的现代扩展。
+          </p>
+        </div>
+        <div class="guide-grid">
+          <article class="guide-step">
+            <b>01 / START</b>
+            <p>
+              保留默认的 <strong>8 LAMPS · 1 START · 3.10 Hz</strong>，按
+              <strong>START</strong>。红灯就是正在移动的目标位。
+            </p>
+          </article>
+          <article class="guide-step">
+            <b>02 / FOLLOW</b>
+            <p>
+              从左侧高位向右侧低位观察红灯。它每个机器周期移动一格，越过最右端后回到最左端。
+            </p>
+          </article>
+          <article class="guide-step">
+            <b>03 / STRIKE</b>
+            <p>
+              红灯到某一位时，把同一位的开关拨到 <strong>UP</strong>。HOLD
+              要按住，TOGGLE 再点一次才回落；拨中会清掉目标位。
+            </p>
+          </article>
+          <article class="guide-step">
+            <b>04 / READ RESULT</b>
+            <p>
+              拨动暗位会通过异或运算产生新的亮位。原始程序没有自动胜负，想结束一局请手动按
+              <strong>RESET</strong>，或打开 <strong>GAME ENDING</strong>。
+            </p>
+          </article>
+        </div>
+      </section>
+      <section class="machine" aria-label="Kill the Bit front panel">
+        <div class="nameplate">
+          <div>
+            <strong>KILL THE BIT</strong><small>ROTATING BIT INTERCEPTOR</small>
+          </div>
+          <div class="serial">
+            <span class="mode-state" id="mode-state">DOCUMENTED MODE</span
+            ><br /><span id="register-mode">ALTAIR 8-BIT REGISTER</span> · UNIT
+            01
+          </div>
+        </div>
+        <div class="instrument-row">
+          <div class="indicators">
+            <span class="indicator power"><i></i>PWR</span
+            ><span class="indicator run paused" id="run-light"><i></i>RUN</span>
+          </div>
+          <div class="readout">
+            <small>ACTIVE TARGETS</small><span id="register">--------</span>
+          </div>
+          <div class="counter">TARGETS<b id="target-count">0 / 8</b></div>
+        </div>
+        <div class="game-panel">
+          <p class="bus-label">
+            // HIGH BIT LEFT · TARGETS MOVE RIGHT · SWITCH UP TO STRIKE //
+          </p>
+          <div class="bits-scroll">
+            <div class="bits" id="bits" aria-label="Data switches"></div>
+          </div>
+        </div>
+        <div class="controls">
+          <div class="control-left">
+            <div class="control-stack" id="lamp-control" hidden>
+              <label class="control-label" for="lamp-count">LAMPS</label
+              ><input
+                class="range"
+                id="lamp-count"
+                type="range"
+                min="4"
+                max="16"
+                value="8"
+              /><output class="value" id="lamp-value" for="lamp-count"
+                >8</output
+              >
+            </div>
+            <div class="control-stack" id="opening-control" hidden>
+              <label class="control-label" for="initial-count">START</label
+              ><input
+                class="range"
+                id="initial-count"
+                type="range"
+                min="1"
+                max="8"
+                value="1"
+              /><output class="value" id="initial-value" for="initial-count"
+                >1</output
+              >
+            </div>
+            <div class="control-stack" id="rate-control" hidden>
+              <label class="control-label" for="speed">RATE</label
+              ><input
+                class="range"
+                id="speed"
+                type="range"
+                min="1.25"
+                max="8.35"
+                value="3.10"
+                step="0.05"
+              /><output class="value" id="speed-value" for="speed"
+                >3.10 Hz</output
+              >
+            </div>
+          </div>
+          <div class="control-right">
+            <div class="mode-group" aria-label="Control mode">
+              <button
+                class="button active"
+                id="hold-mode"
+                type="button"
+                aria-pressed="true"
+              >
+                HOLD</button
+              ><button
+                class="button"
+                id="toggle-mode"
+                type="button"
+                aria-pressed="false"
+              >
+                TOGGLE
+              </button>
+            </div>
+            <button class="button primary" id="start" type="button">
+              START</button
+            ><button class="button" id="reset" type="button">RESET</button>
+          </div>
+        </div>
+        <div class="message" id="message" role="status">
+          设置灯数、起始亮位和速率，然后按 START。
+        </div>
+      </section>
+      <section class="modifications" aria-labelledby="kill-modifications">
+        <div class="modifications-head">
+          <h2 id="kill-modifications">MODIFICATIONS / 现代扩展</h2>
+        </div>
+        <div class="mod-options">
+          <label class="mod-option"
+            ><input id="mod-extended" type="checkbox" /><span
+              ><b>EXTENDED REGISTER</b>允许 4 至 16 位寄存器。</span
+            ></label
+          ><label class="mod-option"
+            ><input id="mod-random" type="checkbox" /><span
+              ><b>RANDOM OPENING</b>允许随机位置与多个亮位起局。</span
+            ></label
+          ><label class="mod-option"
+            ><input id="mod-rate" type="checkbox" /><span
+              ><b>VARIABLE RATE</b>解除 RATE 调节锁定。</span
+            ></label
+          ><label class="mod-option"
+            ><input id="mod-instant" type="checkbox" /><span
+              ><b>INSTANT INPUT</b>按下时立即采样，不等待周期。</span
+            ></label
+          ><label class="mod-option"
+            ><input id="mod-ending" type="checkbox" /><span
+              ><b>GAME ENDING</b>全灭或全亮时停止并判定结果。</span
+            ></label
+          >
+        </div>
+        <p class="mod-note">
+          这些扩展全部默认关闭。任意开关开启后，机器铭牌会持续显示 MODIFIED
+          MODE。
+        </p>
+      </section>
+      <section class="info">
+        <article>
+          <h2>开关怎样影响寄存器</h2>
+          <p>
+            每个周期，机器先读取八枚开关，把开关状态与当前位图案进行异或（XOR）运算，再将结果循环右移。于是，拨中亮灯会把该位清零；拨中暗灯会产生新的亮位。
+          </p>
+          <p>
+            <strong>操作：</strong>HOLD 模式下按住鼠标、空格或 Enter
+            即上拨，松开即回落。TOGGLE
+            模式则需要再次点击才能回落。原始说明要求快速拨动，不要让开关持续停在
+            UP。
+          </p>
+        </article>
+        <article>
+          <h2>默认复原与现代修改</h2>
+          <p>
+            默认固定为 Altair 的 8 位
+            D7-D0、左侧单亮位起局，并只在机器周期采样。位宽、随机开局和即时采样属于默认关闭的现代扩展。
+          </p>
+          <p>
+            紧接机身的维护舱功能全部默认关闭。打开任意一项后，机器铭牌会持续显示
+            <strong>MODIFIED MODE</strong>。
+          </p>
+        </article>
+      </section>
+      <section class="references" aria-labelledby="kill-references">
+        <h2 id="kill-references">参考资料 / SOURCES USED</h2>
+        <p>
+          本页按程序清单复原初始值、开关采样、异或运算和循环右移；Altair
+          手册用于核对前面板名称与操作语境。两份资料均已于 2026-08-17
+          检查可访问。
+        </p>
+        <ul class="reference-list">
+          <li>
+            <a
+              href="https://retrobyte.de/kill-the-bit.html"
+              target="_blank"
+              rel="noopener"
+              >KILLBITS.PRN 程序清单</a
+            ><span
+              >保存 Dean McDaniel 于 1975 年 5 月 15 日署名的 8080
+              清单、操作说明和八进制输入码。</span
+            >
+          </li>
+          <li>
+            <a
+              href="https://altairclone.com/downloads/manuals/Altair%208800%20Operator%27s%20Manual.pdf"
+              target="_blank"
+              rel="noopener"
+              >Altair 8800 Operator's Manual</a
+            ><span
+              >MITS
+              原操作手册扫描，用于核对地址灯、数据开关和前面板操作术语。</span
+            >
+          </li>
+        </ul>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <span>EXHIBIT 01 · DOCUMENTED RECONSTRUCTION</span
+      ><span class="site-credit"
+        >研究、设计与实现：GPT 5.6 Sol · GPT 5.6 Terra · DeepSeek V4 Flash
+        0731</span
+      >
+    </footer>
+    <script>
+      (() => {
+        const bits = document.querySelector("#bits");
+        const register = document.querySelector("#register");
+        const registerMode = document.querySelector("#register-mode");
+        const targetCount = document.querySelector("#target-count");
+        const message = document.querySelector("#message");
+        const start = document.querySelector("#start");
+        const reset = document.querySelector("#reset");
+        const lampCount = document.querySelector("#lamp-count");
+        const lampValue = document.querySelector("#lamp-value");
+        const lampControl = document.querySelector("#lamp-control");
+        const initial = document.querySelector("#initial-count");
+        const initialValue = document.querySelector("#initial-value");
+        const openingControl = document.querySelector("#opening-control");
+        const speed = document.querySelector("#speed");
+        const speedValue = document.querySelector("#speed-value");
+        const rateControl = document.querySelector("#rate-control");
+        const holdMode = document.querySelector("#hold-mode");
+        const toggleMode = document.querySelector("#toggle-mode");
+        const runLight = document.querySelector("#run-light");
+        const modExtended = document.querySelector("#mod-extended");
+        const modRandom = document.querySelector("#mod-random");
+        const modRate = document.querySelector("#mod-rate");
+        const modInstant = document.querySelector("#mod-instant");
+        const modEnding = document.querySelector("#mod-ending");
+        const modeState = document.querySelector("#mode-state");
+        let cells = [];
+        let running = false;
+        let timer;
+        let controlMode = "hold";
 
-  function applyModifications(rebuild = false) {
-    const modified = [modExtended, modRandom, modRate, modInstant, modEnding].some(option => option.checked);
-    modeState.textContent = modified ? "MODIFIED MODE" : "DOCUMENTED MODE";
-    modeState.classList.toggle("modified", modified);
-    lampCount.disabled = !modExtended.checked || running;
-    initial.disabled = !modRandom.checked || running;
-    speed.disabled = !modRate.checked;
-    lampControl.hidden = !modExtended.checked;
-    openingControl.hidden = !modRandom.checked;
-    rateControl.hidden = !modRate.checked;
-    if (!modExtended.checked) lampCount.value = 8;
-    if (!modRandom.checked) initial.value = 1;
-    if (rebuild) buildPanel(true);
-  }
+        function applyModifications(rebuild = false) {
+          const modified = [
+            modExtended,
+            modRandom,
+            modRate,
+            modInstant,
+            modEnding,
+          ].some((option) => option.checked);
+          modeState.textContent = modified
+            ? "MODIFIED MODE"
+            : "DOCUMENTED MODE";
+          modeState.classList.toggle("modified", modified);
+          lampCount.disabled = !modExtended.checked || running;
+          initial.disabled = !modRandom.checked || running;
+          speed.disabled = !modRate.checked;
+          lampControl.hidden = !modExtended.checked;
+          openingControl.hidden = !modRandom.checked;
+          rateControl.hidden = !modRate.checked;
+          if (!modExtended.checked) lampCount.value = 8;
+          if (!modRandom.checked) initial.value = 1;
+          if (rebuild) buildPanel(true);
+        }
 
-  function buildPanel(announce = false) {
-    const total = Number(lampCount.value);
-    cells = [...Array(total)].map((_, index) => ({ index, active: false, up: false, flash: "", skipSample: false }));
-    bits.style.setProperty("--lamp-count", total);
-    bits.style.setProperty("--bits-min-width", total > 8 ? `${total * 43 - 5}px` : "0px");
-    bits.setAttribute("aria-label", `${total} data switches`);
-    bits.innerHTML = cells.map(({ index }) => `<div class="bit"><div class="lamp" id="lamp-${index}"></div><button class="toggle" id="toggle-${index}" type="button" aria-label="Toggle D${total - 1 - index}"><span class="handle"></span></button><span class="bit-label">D${total - 1 - index}</span><span class="switch-state" id="state-${index}">DOWN</span></div>`).join("");
-    cells.forEach(cell => {
-      cell.lamp = document.querySelector(`#lamp-${cell.index}`);
-      cell.toggle = document.querySelector(`#toggle-${cell.index}`);
-      cell.state = document.querySelector(`#state-${cell.index}`);
-      bindSwitch(cell.toggle, cell.index);
-    });
-    lampValue.value = total;
-    registerMode.textContent = total === 8 ? "ALTAIR 8-BIT REGISTER" : `EXTENDED ${total}-BIT REGISTER`;
-    initial.max = total;
-    if (Number(initial.value) > total) initial.value = total;
-    initialValue.value = initial.value;
-    resetGame(false);
-    if (announce) setMessage("灯数已改变。设置起始亮位，然后按 START。");
-  }
+        function buildPanel(announce = false) {
+          const total = Number(lampCount.value);
+          cells = [...Array(total)].map((_, index) => ({
+            index,
+            active: false,
+            up: false,
+            flash: "",
+            skipSample: false,
+          }));
+          bits.style.setProperty("--lamp-count", total);
+          bits.style.setProperty(
+            "--bits-min-width",
+            total > 8 ? `${total * 43 - 5}px` : "0px",
+          );
+          bits.setAttribute("aria-label", `${total} data switches`);
+          bits.innerHTML = cells
+            .map(
+              ({ index }) =>
+                `<div class="bit"><div class="lamp" id="lamp-${index}"></div><button class="toggle" id="toggle-${index}" type="button" aria-label="Toggle D${total - 1 - index}"><span class="handle"></span></button><span class="bit-label">D${total - 1 - index}</span><span class="switch-state" id="state-${index}">DOWN</span></div>`,
+            )
+            .join("");
+          cells.forEach((cell) => {
+            cell.lamp = document.querySelector(`#lamp-${cell.index}`);
+            cell.toggle = document.querySelector(`#toggle-${cell.index}`);
+            cell.state = document.querySelector(`#state-${cell.index}`);
+            bindSwitch(cell.toggle, cell.index);
+          });
+          lampValue.value = total;
+          registerMode.textContent =
+            total === 8
+              ? "ALTAIR 8-BIT REGISTER"
+              : `EXTENDED ${total}-BIT REGISTER`;
+          initial.max = total;
+          if (Number(initial.value) > total) initial.value = total;
+          initialValue.value = initial.value;
+          resetGame(false);
+          if (announce) setMessage("灯数已改变。设置起始亮位，然后按 START。");
+        }
 
-  function bindSwitch(button, index) {
-    button.addEventListener("pointerdown", event => {
-      if (event.button !== 0 || controlMode !== "hold") return;
-      event.preventDefault();
-      button.setPointerCapture(event.pointerId);
-      setSwitch(index, true);
-    });
-    button.addEventListener("pointerup", event => {
-      if (controlMode === "hold") setSwitch(index, false);
-    });
-    button.addEventListener("pointercancel", () => setSwitch(index, false));
-    button.addEventListener("lostpointercapture", () => setSwitch(index, false));
-    button.addEventListener("keydown", event => {
-      if (controlMode !== "hold" || !["Enter", " "].includes(event.key)) return;
-      event.preventDefault();
-      if (!event.repeat) setSwitch(index, true);
-    });
-    button.addEventListener("keyup", event => {
-      if (controlMode !== "hold" || !["Enter", " "].includes(event.key)) return;
-      event.preventDefault();
-      setSwitch(index, false);
-    });
-    button.addEventListener("blur", () => {
-      if (controlMode === "hold") setSwitch(index, false);
-    });
-    button.addEventListener("click", event => {
-      if (controlMode === "hold") { event.preventDefault(); return; }
-      setSwitch(index, !cells[index].up);
-    });
-  }
+        function bindSwitch(button, index) {
+          button.addEventListener("pointerdown", (event) => {
+            if (event.button !== 0 || controlMode !== "hold") return;
+            event.preventDefault();
+            button.setPointerCapture(event.pointerId);
+            setSwitch(index, true);
+          });
+          button.addEventListener("pointerup", (event) => {
+            if (controlMode === "hold") setSwitch(index, false);
+          });
+          button.addEventListener("pointercancel", () =>
+            setSwitch(index, false),
+          );
+          button.addEventListener("lostpointercapture", () =>
+            setSwitch(index, false),
+          );
+          button.addEventListener("keydown", (event) => {
+            if (controlMode !== "hold" || !["Enter", " "].includes(event.key))
+              return;
+            event.preventDefault();
+            if (!event.repeat) setSwitch(index, true);
+          });
+          button.addEventListener("keyup", (event) => {
+            if (controlMode !== "hold" || !["Enter", " "].includes(event.key))
+              return;
+            event.preventDefault();
+            setSwitch(index, false);
+          });
+          button.addEventListener("blur", () => {
+            if (controlMode === "hold") setSwitch(index, false);
+          });
+          button.addEventListener("click", (event) => {
+            if (controlMode === "hold") {
+              event.preventDefault();
+              return;
+            }
+            setSwitch(index, !cells[index].up);
+          });
+        }
 
-  lampCount.addEventListener("input", () => buildPanel(true));
-  initial.addEventListener("input", () => initialValue.value = initial.value);
-  speed.addEventListener("input", () => {
-    speedValue.value = `${Number(speed.value).toFixed(2)} Hz`;
-  });
-  holdMode.addEventListener("click", () => setControlMode("hold"));
-  toggleMode.addEventListener("click", () => setControlMode("toggle"));
-  start.addEventListener("click", begin);
-  reset.addEventListener("click", resetGame);
-  [modExtended, modRandom, modRate, modInstant, modEnding].forEach(option => option.addEventListener("change", () => applyModifications(option === modExtended || option === modRandom)));
+        lampCount.addEventListener("input", () => buildPanel(true));
+        initial.addEventListener(
+          "input",
+          () => (initialValue.value = initial.value),
+        );
+        speed.addEventListener("input", () => {
+          speedValue.value = `${Number(speed.value).toFixed(2)} Hz`;
+        });
+        holdMode.addEventListener("click", () => setControlMode("hold"));
+        toggleMode.addEventListener("click", () => setControlMode("toggle"));
+        start.addEventListener("click", begin);
+        reset.addEventListener("click", resetGame);
+        [modExtended, modRandom, modRate, modInstant, modEnding].forEach(
+          (option) =>
+            option.addEventListener("change", () =>
+              applyModifications(
+                option === modExtended || option === modRandom,
+              ),
+            ),
+        );
 
-  function setControlMode(mode) {
-    controlMode = mode;
-    cells.forEach(cell => { cell.up = false; cell.skipSample = false; });
-    holdMode.classList.toggle("active", mode === "hold");
-    toggleMode.classList.toggle("active", mode === "toggle");
-    holdMode.setAttribute("aria-pressed", mode === "hold");
-    toggleMode.setAttribute("aria-pressed", mode === "toggle");
-    setMessage(mode === "hold" ? "HOLD 模式：按住拨起，松开回落。" : "TOGGLE 模式：点击一次拨起，再点一次回落。");
-    render();
-  }
+        function setControlMode(mode) {
+          controlMode = mode;
+          cells.forEach((cell) => {
+            cell.up = false;
+            cell.skipSample = false;
+          });
+          holdMode.classList.toggle("active", mode === "hold");
+          toggleMode.classList.toggle("active", mode === "toggle");
+          holdMode.setAttribute("aria-pressed", mode === "hold");
+          toggleMode.setAttribute("aria-pressed", mode === "toggle");
+          setMessage(
+            mode === "hold"
+              ? "HOLD 模式：按住拨起，松开回落。"
+              : "TOGGLE 模式：点击一次拨起，再点一次回落。",
+          );
+          render();
+        }
 
-  function render() {
-    const count = cells.filter(cell => cell.active).length;
-    register.textContent = cells.map(cell => cell.active ? "1" : "-").join("");
-    targetCount.textContent = `${count} / ${cells.length}`;
-    cells.forEach(cell => {
-      cell.lamp.className = `lamp ${cell.active ? "active" : ""} ${cell.flash}`;
-      cell.toggle.classList.toggle("up", cell.up);
-      cell.state.textContent = cell.up ? "UP" : "DOWN";
-      cell.state.classList.toggle("up", cell.up);
-    });
-  }
+        function render() {
+          const count = cells.filter((cell) => cell.active).length;
+          register.textContent = cells
+            .map((cell) => (cell.active ? "1" : "-"))
+            .join("");
+          targetCount.textContent = `${count} / ${cells.length}`;
+          cells.forEach((cell) => {
+            cell.lamp.className = `lamp ${cell.active ? "active" : ""} ${cell.flash}`;
+            cell.toggle.classList.toggle("up", cell.up);
+            cell.state.textContent = cell.up ? "UP" : "DOWN";
+            cell.state.classList.toggle("up", cell.up);
+          });
+        }
 
-  function setMessage(text, tone = "") { message.textContent = text; message.className = `message ${tone}`; }
-  function setRunning(active) {
-    running = active;
-    lampCount.disabled = active || !modExtended.checked;
-    initial.disabled = active || !modRandom.checked;
-    runLight.classList.toggle("paused", !active);
-  }
+        function setMessage(text, tone = "") {
+          message.textContent = text;
+          message.className = `message ${tone}`;
+        }
+        function setRunning(active) {
+          running = active;
+          lampCount.disabled = active || !modExtended.checked;
+          initial.disabled = active || !modRandom.checked;
+          runLight.classList.toggle("paused", !active);
+        }
 
-  function shuffle(values) {
-    for (let index = values.length - 1; index > 0; index--) {
-      const swapIndex = Math.floor(Math.random() * (index + 1));
-      [values[index], values[swapIndex]] = [values[swapIndex], values[index]];
-    }
-    return values;
-  }
+        function shuffle(values) {
+          for (let index = values.length - 1; index > 0; index--) {
+            const swapIndex = Math.floor(Math.random() * (index + 1));
+            [values[index], values[swapIndex]] = [
+              values[swapIndex],
+              values[index],
+            ];
+          }
+          return values;
+        }
 
-  function begin() {
-    clearTimeout(timer);
-    cells.forEach(cell => { cell.active = false; cell.up = false; cell.flash = ""; cell.skipSample = false; });
-    const positions = modRandom.checked ? shuffle([...Array(cells.length).keys()]).slice(0, Number(initial.value)) : [0];
-    positions.forEach(index => cells[index].active = true);
-    setRunning(true);
-    start.textContent = "RESTART";
-    setMessage("运行中：把亮灯对应的开关拨到 UP。");
-    render();
-    if (cells.every(cell => cell.active)) { finish(false); return; }
-    scheduleStep();
-  }
+        function begin() {
+          clearTimeout(timer);
+          cells.forEach((cell) => {
+            cell.active = false;
+            cell.up = false;
+            cell.flash = "";
+            cell.skipSample = false;
+          });
+          const positions = modRandom.checked
+            ? shuffle([...Array(cells.length).keys()]).slice(
+                0,
+                Number(initial.value),
+              )
+            : [0];
+          positions.forEach((index) => (cells[index].active = true));
+          setRunning(true);
+          start.textContent = "RESTART";
+          setMessage("运行中：把亮灯对应的开关拨到 UP。");
+          render();
+          if (cells.every((cell) => cell.active)) {
+            finish(false);
+            return;
+          }
+          scheduleStep();
+        }
 
-  function scheduleStep() {
-    clearTimeout(timer);
-    timer = setTimeout(() => {
-      step();
-      if (running) scheduleStep();
-    }, 1000 / (modRate.checked ? Number(speed.value) : 3.10));
-  }
+        function scheduleStep() {
+          clearTimeout(timer);
+          timer = setTimeout(
+            () => {
+              step();
+              if (running) scheduleStep();
+            },
+            1000 / (modRate.checked ? Number(speed.value) : 3.1),
+          );
+        }
 
-  function step() {
-    if (!running) return;
-    cells.forEach(cell => cell.flash = "");
-    let sampledHeldSwitch = false;
-    // A switch left UP is sampled again on the next machine cycle, matching
-    // the original XOR-with-sense-switches behavior.
-    cells.forEach(cell => {
-      if (!cell.up) { cell.skipSample = false; return; }
-      if (cell.skipSample) { cell.skipSample = false; return; }
-      cell.active = !cell.active;
-      cell.flash = cell.active ? "miss" : "hit";
-      sampledHeldSwitch = true;
-    });
-    if (sampledHeldSwitch) setMessage("开关仍在 UP：寄存器再次采样。请把开关拨回 DOWN。", "bad");
-    if (modEnding.checked && !cells.some(cell => cell.active)) { finish(true); render(); return; }
-    if (modEnding.checked && cells.every(cell => cell.active)) { finish(false); render(); return; }
-    const last = cells[cells.length - 1].active;
-    for (let index = cells.length - 1; index > 0; index--) cells[index].active = cells[index - 1].active;
-    cells[0].active = last;
-    render();
-  }
+        function step() {
+          if (!running) return;
+          cells.forEach((cell) => (cell.flash = ""));
+          let sampledHeldSwitch = false;
+          // A switch left UP is sampled again on the next machine cycle, matching
+          // the original XOR-with-sense-switches behavior.
+          cells.forEach((cell) => {
+            if (!cell.up) {
+              cell.skipSample = false;
+              return;
+            }
+            if (cell.skipSample) {
+              cell.skipSample = false;
+              return;
+            }
+            cell.active = !cell.active;
+            cell.flash = cell.active ? "miss" : "hit";
+            sampledHeldSwitch = true;
+          });
+          if (sampledHeldSwitch)
+            setMessage(
+              "开关仍在 UP：寄存器再次采样。请把开关拨回 DOWN。",
+              "bad",
+            );
+          if (modEnding.checked && !cells.some((cell) => cell.active)) {
+            finish(true);
+            render();
+            return;
+          }
+          if (modEnding.checked && cells.every((cell) => cell.active)) {
+            finish(false);
+            render();
+            return;
+          }
+          const last = cells[cells.length - 1].active;
+          for (let index = cells.length - 1; index > 0; index--)
+            cells[index].active = cells[index - 1].active;
+          cells[0].active = last;
+          render();
+        }
 
-  function setSwitch(index, up) {
-    const cell = cells[index];
-    if (cell.up === up) return;
-    cell.up = up;
-    if (!up) cell.skipSample = false;
-    if (!running || !cell.up || !modInstant.checked) { render(); return; }
-    // Pointer input is an immediate sense-switch sample. Do not sample the
-    // same UP transition again before the register has moved once.
-    cell.skipSample = true;
-    if (cell.active) {
-      cell.active = false;
-      cell.flash = "hit";
-      setMessage(`命中 D${cells.length - 1 - index}：目标已清除。请把开关拨回 DOWN。`, "good");
-      if (modEnding.checked && !cells.some(target => target.active)) finish(true);
-    } else {
-      cell.active = true;
-      cell.flash = "miss";
-      setMessage(`未命中 D${cells.length - 1 - index}：新增了一个亮位。请把开关拨回 DOWN。`, "bad");
-      if (modEnding.checked && cells.every(target => target.active)) finish(false);
-    }
-    render();
-  }
+        function setSwitch(index, up) {
+          const cell = cells[index];
+          if (cell.up === up) return;
+          cell.up = up;
+          if (!up) cell.skipSample = false;
+          if (!running || !cell.up || !modInstant.checked) {
+            render();
+            return;
+          }
+          // Pointer input is an immediate sense-switch sample. Do not sample the
+          // same UP transition again before the register has moved once.
+          cell.skipSample = true;
+          if (cell.active) {
+            cell.active = false;
+            cell.flash = "hit";
+            setMessage(
+              `命中 D${cells.length - 1 - index}：目标已清除。请把开关拨回 DOWN。`,
+              "good",
+            );
+            if (modEnding.checked && !cells.some((target) => target.active))
+              finish(true);
+          } else {
+            cell.active = true;
+            cell.flash = "miss";
+            setMessage(
+              `未命中 D${cells.length - 1 - index}：新增了一个亮位。请把开关拨回 DOWN。`,
+              "bad",
+            );
+            if (modEnding.checked && cells.every((target) => target.active))
+              finish(false);
+          }
+          render();
+        }
 
-  function finish(won) {
-    clearTimeout(timer);
-    setRunning(false);
-    setMessage(won ? "寄存器已清空：你赢了。" : "寄存器已填满：本局结束。", won ? "good" : "bad");
-  }
+        function finish(won) {
+          clearTimeout(timer);
+          setRunning(false);
+          setMessage(
+            won ? "寄存器已清空：你赢了。" : "寄存器已填满：本局结束。",
+            won ? "good" : "bad",
+          );
+        }
 
-  function resetGame(withMessage = true) {
-    clearTimeout(timer);
-    setRunning(false);
-    cells.forEach(cell => { cell.active = false; cell.up = false; cell.flash = ""; cell.skipSample = false; });
-    start.textContent = "START";
-    if (withMessage) setMessage("已重置。设置灯数、起始亮位和速率，然后按 START。");
-    render();
-  }
-  buildPanel();
-  applyModifications();
-})();
-</script>
-</body>
+        function resetGame(withMessage = true) {
+          clearTimeout(timer);
+          setRunning(false);
+          cells.forEach((cell) => {
+            cell.active = false;
+            cell.up = false;
+            cell.flash = "";
+            cell.skipSample = false;
+          });
+          start.textContent = "START";
+          if (withMessage)
+            setMessage("已重置。设置灯数、起始亮位和速率，然后按 START。");
+          render();
+        }
+        buildPanel();
+        applyModifications();
+      })();
+    </script>
+  </body>
 </html>

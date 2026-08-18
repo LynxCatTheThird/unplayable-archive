@@ -1,13 +1,289 @@
 <!doctype html>
 <html lang="zh-CN">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="以示波器和双旋钮为中心的 Tennis for Two 交互诠释。"><title>Tennis for Two | 可玩界面档案馆</title><link rel="icon" href="../assets/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="../assets/css/station.css"><link rel="stylesheet" href="../assets/css/machine-games.css"></head>
-<body>
-<nav class="site-nav" aria-label="主导航"><div class="site-brand-group"><a class="site-brand" href="../index.html">UNPLAYABLE <span>/</span> ARCHIVE</a><span class="site-count">EXHIBIT 03 / 04</span></div><div class="site-nav-links"><a href="../index.html">首页</a><a href="../index.html#collection">馆藏</a><a href="../index.html#method">方法</a></div></nav>
-<main class="shell"><header class="page-header"><div><div class="eyebrow">EXHIBIT 03 / DONNER ANALOG COMPUTER · 1958</div><h1>TENNIS FOR TWO</h1></div><div class="header-meta">INTERACTIVE INTERPRETATION<br>OSCILLOSCOPE + TWO CONTROLLERS</div></header>
-<section class="exhibit-intro"><article><h2>游戏写在模拟电路里</h2><p>1958 年的 Tennis for Two 由模拟计算机的电路计算弹道，并投射到示波器上。球场、重力和反弹来自连续变化的电压；两位玩家各有一个旋钮和一个发射按钮。</p></article><article><h2>玩法概览</h2><p>两名玩家分别调整自己一侧的发射角度，并在球下落到己方一侧时按 <strong>STRIKE</strong>。现有资料与照片没有显示原机具备自动计分读数，因此默认界面不显示分数板；触底后，控制权交给球所在的一侧。</p><p>简化计分、网球局内计分、边墙、中央发球和越过球网后的延迟换手都位于维护舱，默认关闭。</p></article></section>
-<section class="play-guide" aria-labelledby="tennis-guide"><div class="play-guide-head"><h2 id="tennis-guide">第一次试玩 / 4 STEPS</h2><p class="play-guide-lede">默认不显示自动计分：先学会让球在两侧之间往返。</p></div><div class="guide-grid"><article class="guide-step"><b>01 / AIM</b><p>左侧玩家调 <strong>LAUNCH ANGLE</strong>，右侧玩家调自己的角度。低角度飞得平，高角度飞得高；第一次可先用 45°。</p></article><article class="guide-step"><b>02 / SERVE</b><p>默认用任一侧的 <strong>STRIKE</strong> 从该侧发球，键盘对应左侧 <strong>W</strong>、右侧 <strong>I</strong>。开启中央发球后，控制台中央才会出现向左和向右两个发球按钮。</p></article><article class="guide-step"><b>03 / RETURN</b><p>球下落并进入你的一侧时再按 STRIKE。它落地后会把控制权交给所在一侧；太早按会提示没有击中。打开延迟换手后，球越网还会继续飞行一段设定的时间，再把控制权交给另一侧。</p></article><article class="guide-step"><b>04 / KEEP COURT</b><p>球飞出可见球场会结束本次回合并等待重新发球；默认情况下，画面边缘不会让球反弹。开启任一计分方式后，分数板才会出现并记录结果。</p></article></div></section>
-<section class="machine"><div class="plate"><span>BROOKHAVEN / OSCILLOSCOPE DISPLAY</span><div class="plate-meta"><span class="mode-state" id="mode-state">HISTORICAL CONTROLS</span><span>UNIT 0003</span></div></div><div class="machine-body"><div class="readout"><div class="readout-head"><span>ANALOG TRAJECTORY DISPLAY</span><span id="state-label">READY</span></div><div class="scope"><canvas id="court" width="1000" height="370" aria-label="Tennis for Two 示波器球场"></canvas></div></div><div class="scoreboard dynamic-control" id="scoreboard" hidden><span>PLAYER 1 <b id="score-left">0</b></span><span>PLAYER 2 <b id="score-right">0</b></span></div><div class="tennis-controls"><section class="player-control"><span class="player-name">PLAYER 1 / LEFT</span><output class="angle-value" id="left-value">45°</output><label class="control-label" for="left-angle">LAUNCH ANGLE</label><input class="angle" id="left-angle" type="range" min="18" max="72" value="45"><button class="button primary" id="strike-left" type="button">STRIKE / W</button></section><div class="central-serve dynamic-control" id="central-serve" hidden><span class="control-label">CENTRAL SERVE</span><div class="serve-directions"><button class="button serve-direction" id="serve-left" type="button" aria-label="从中央向左发球" title="向左发球">&larr;</button><button class="button serve-direction" id="serve-right" type="button" aria-label="从中央向右发球" title="向右发球">&rarr;</button></div></div><section class="player-control right"><span class="player-name">PLAYER 2 / RIGHT</span><output class="angle-value" id="right-value">45°</output><label class="control-label" for="right-angle">LAUNCH ANGLE</label><input class="angle" id="right-angle" type="range" min="18" max="72" value="45"><button class="button primary" id="strike-right" type="button">STRIKE / I</button></section></div><p class="message" id="message" role="status">调好角度后，用任一侧的 STRIKE 发球；球落到哪一侧，控制权就交给哪位玩家。</p></div></section>
-<section class="modifications" aria-labelledby="tennis-modifications"><div class="modifications-head"><h2 id="tennis-modifications">MODIFICATIONS / 现代对局规则</h2></div><div class="mod-options"><label class="mod-option"><input id="mod-score" type="checkbox"><span><b>RALLY SCORE</b>显示分数板；触地或出界结束回合并记录简化分数。</span></label><label class="mod-option"><input id="mod-match-score" type="checkbox"><span><b>TENNIS SCORE</b>显示分数板；使用 0、15、30、40、平分和占先，并累计局数。</span></label><label class="mod-option"><input id="mod-walls" type="checkbox"><span><b>SIDE WALLS</b>球到达画面边缘时反弹。</span></label><label class="mod-option"><input id="mod-serve" type="checkbox"><span><b>CENTRAL SERVE</b>显示可向左或向右发球的中央控制器。</span></label><div class="mod-option mod-option-range"><label class="mod-option-main" for="mod-crossover"><input id="mod-crossover" type="checkbox"><span><b>DELAYED HANDOFF</b>球越过球网后延迟换手。</span></label><div class="mod-range-control dynamic-control" id="handoff-delay-control" hidden><label for="handoff-delay">延迟</label><input class="mod-range" id="handoff-delay" type="range" min="100" max="500" value="220" step="10" disabled><output id="handoff-delay-value" for="handoff-delay">220 ms</output></div></div></div><p class="mod-note">默认保留双控制器和按球场位置转交控制权的流程。两种计分制互斥，切换后从 0 开始；现代控件只在对应修改开启时出现。</p></section>
-<section class="references" aria-labelledby="tennis-references"><h2 id="tennis-references">参考资料 / SOURCES USED</h2><p>Brookhaven 的官方资料支撑模拟计算机、示波器、双控制器、重力弹道及触网和落地检测。现存说明和照片未显示自动计分读数，因此默认隐藏分数板。中央发球、延迟换手、边墙和两种计分制均标作现代修改；网页中的具体物理数值属于交互诠释。资料已于 2026-08-17 检查可访问。</p><ul class="reference-list"><li><a href="https://www.bnl.gov/about/history/firstvideo.php" target="_blank" rel="noopener">Brookhaven: The First Video Game?</a><span>实验室官方历史页，含 1958 年和 1959 年版本、硬件构成、控制器、弹道和线路说明。</span></li><li><a href="https://www.bnl.gov/newsroom/news.php?a=2964" target="_blank" rel="noopener">Brookhaven: 50 周年复原报道</a><span>实验室对 2008 年复原项目的报道，用于交叉核对双人控制方式、五英寸示波器和越网目标。</span></li></ul></section></main>
-<footer class="site-footer"><span>EXHIBIT 03 · INTERACTIVE INTERPRETATION</span><span class="site-credit">研究、设计与实现：GPT 5.6 Sol · GPT 5.6 Terra · DeepSeek V4 Flash 0731</span></footer>
-<script src="../assets/js/tennis-for-two.js"></script></body></html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      name="description"
+      content="以示波器和双旋钮为中心的 Tennis for Two 交互诠释。"
+    />
+    <title>Tennis for Two | 可玩界面档案馆</title>
+    <link rel="icon" href="../assets/icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../assets/css/station.css" />
+    <link rel="stylesheet" href="../assets/css/machine-games.css" />
+  </head>
+  <body>
+    <nav class="site-nav" aria-label="主导航">
+      <div class="site-brand-group">
+        <a class="site-brand" href="../index.html"
+          >UNPLAYABLE <span>/</span> ARCHIVE</a
+        ><span class="site-count">EXHIBIT 03 / 04</span>
+      </div>
+      <div class="site-nav-links">
+        <a href="../index.html">首页</a
+        ><a href="../index.html#collection">馆藏</a
+        ><a href="../index.html#method">方法</a>
+      </div>
+    </nav>
+    <main class="shell">
+      <header class="page-header">
+        <div>
+          <div class="eyebrow">EXHIBIT 03 / DONNER ANALOG COMPUTER · 1958</div>
+          <h1>TENNIS FOR TWO</h1>
+        </div>
+        <div class="header-meta">
+          INTERACTIVE INTERPRETATION<br />OSCILLOSCOPE + TWO CONTROLLERS
+        </div>
+      </header>
+      <section class="exhibit-intro">
+        <article>
+          <h2>游戏写在模拟电路里</h2>
+          <p>
+            1958 年的 Tennis for Two
+            由模拟计算机的电路计算弹道，并投射到示波器上。球场、重力和反弹来自连续变化的电压；两位玩家各有一个旋钮和一个发射按钮。
+          </p>
+        </article>
+        <article>
+          <h2>玩法概览</h2>
+          <p>
+            两名玩家分别调整自己一侧的发射角度，并在球下落到己方一侧时按
+            <strong>STRIKE</strong
+            >。现有资料与照片没有显示原机具备自动计分读数，因此默认界面不显示分数板；触底后，控制权交给球所在的一侧。
+          </p>
+          <p>
+            简化计分、网球局内计分、边墙、中央发球和越过球网后的延迟换手都位于维护舱，默认关闭。
+          </p>
+        </article>
+      </section>
+      <section class="play-guide" aria-labelledby="tennis-guide">
+        <div class="play-guide-head">
+          <h2 id="tennis-guide">第一次试玩 / 4 STEPS</h2>
+          <p class="play-guide-lede">
+            默认不显示自动计分：先学会让球在两侧之间往返。
+          </p>
+        </div>
+        <div class="guide-grid">
+          <article class="guide-step">
+            <b>01 / AIM</b>
+            <p>
+              左侧玩家调
+              <strong>LAUNCH ANGLE</strong
+              >，右侧玩家调自己的角度。低角度飞得平，高角度飞得高；第一次可先用
+              45°。
+            </p>
+          </article>
+          <article class="guide-step">
+            <b>02 / SERVE</b>
+            <p>
+              默认用任一侧的 <strong>STRIKE</strong> 从该侧发球，键盘对应左侧
+              <strong>W</strong>、右侧
+              <strong>I</strong
+              >。开启中央发球后，控制台中央才会出现向左和向右两个发球按钮。
+            </p>
+          </article>
+          <article class="guide-step">
+            <b>03 / RETURN</b>
+            <p>
+              球下落并进入你的一侧时再按
+              STRIKE。它落地后会把控制权交给所在一侧；太早按会提示没有击中。打开延迟换手后，球越网还会继续飞行一段设定的时间，再把控制权交给另一侧。
+            </p>
+          </article>
+          <article class="guide-step">
+            <b>04 / KEEP COURT</b>
+            <p>
+              球飞出可见球场会结束本次回合并等待重新发球；默认情况下，画面边缘不会让球反弹。开启任一计分方式后，分数板才会出现并记录结果。
+            </p>
+          </article>
+        </div>
+      </section>
+      <section class="machine">
+        <div class="plate">
+          <span>BROOKHAVEN / OSCILLOSCOPE DISPLAY</span>
+          <div class="plate-meta">
+            <span class="mode-state" id="mode-state">HISTORICAL CONTROLS</span
+            ><span>UNIT 0003</span>
+          </div>
+        </div>
+        <div class="machine-body">
+          <div class="readout">
+            <div class="readout-head">
+              <span>ANALOG TRAJECTORY DISPLAY</span
+              ><span id="state-label">READY</span>
+            </div>
+            <div class="scope">
+              <canvas
+                id="court"
+                width="1000"
+                height="370"
+                aria-label="Tennis for Two 示波器球场"
+              ></canvas>
+            </div>
+          </div>
+          <div class="scoreboard dynamic-control" id="scoreboard" hidden>
+            <span>PLAYER 1 <b id="score-left">0</b></span
+            ><span>PLAYER 2 <b id="score-right">0</b></span>
+          </div>
+          <div class="tennis-controls">
+            <section class="player-control">
+              <span class="player-name">PLAYER 1 / LEFT</span
+              ><output class="angle-value" id="left-value">45°</output
+              ><label class="control-label" for="left-angle">LAUNCH ANGLE</label
+              ><input
+                class="angle"
+                id="left-angle"
+                type="range"
+                min="18"
+                max="72"
+                value="45"
+              /><button class="button primary" id="strike-left" type="button">
+                STRIKE / W
+              </button>
+            </section>
+            <div
+              class="central-serve dynamic-control"
+              id="central-serve"
+              hidden
+            >
+              <span class="control-label">CENTRAL SERVE</span>
+              <div class="serve-directions">
+                <button
+                  class="button serve-direction"
+                  id="serve-left"
+                  type="button"
+                  aria-label="从中央向左发球"
+                  title="向左发球"
+                >
+                  &larr;</button
+                ><button
+                  class="button serve-direction"
+                  id="serve-right"
+                  type="button"
+                  aria-label="从中央向右发球"
+                  title="向右发球"
+                >
+                  &rarr;
+                </button>
+              </div>
+            </div>
+            <section class="player-control right">
+              <span class="player-name">PLAYER 2 / RIGHT</span
+              ><output class="angle-value" id="right-value">45°</output
+              ><label class="control-label" for="right-angle"
+                >LAUNCH ANGLE</label
+              ><input
+                class="angle"
+                id="right-angle"
+                type="range"
+                min="18"
+                max="72"
+                value="45"
+              /><button class="button primary" id="strike-right" type="button">
+                STRIKE / I
+              </button>
+            </section>
+          </div>
+          <p class="message" id="message" role="status">
+            调好角度后，用任一侧的 STRIKE
+            发球；球落到哪一侧，控制权就交给哪位玩家。
+          </p>
+        </div>
+      </section>
+      <section class="modifications" aria-labelledby="tennis-modifications">
+        <div class="modifications-head">
+          <h2 id="tennis-modifications">MODIFICATIONS / 现代对局规则</h2>
+        </div>
+        <div class="mod-options">
+          <label class="mod-option"
+            ><input id="mod-score" type="checkbox" /><span
+              ><b>RALLY SCORE</b
+              >显示分数板；触地或出界结束回合并记录简化分数。</span
+            ></label
+          ><label class="mod-option"
+            ><input id="mod-match-score" type="checkbox" /><span
+              ><b>TENNIS SCORE</b>显示分数板；使用
+              0、15、30、40、平分和占先，并累计局数。</span
+            ></label
+          ><label class="mod-option"
+            ><input id="mod-walls" type="checkbox" /><span
+              ><b>SIDE WALLS</b>球到达画面边缘时反弹。</span
+            ></label
+          ><label class="mod-option"
+            ><input id="mod-serve" type="checkbox" /><span
+              ><b>CENTRAL SERVE</b>显示可向左或向右发球的中央控制器。</span
+            ></label
+          >
+          <div class="mod-option mod-option-range">
+            <label class="mod-option-main" for="mod-crossover"
+              ><input id="mod-crossover" type="checkbox" /><span
+                ><b>DELAYED HANDOFF</b>球越过球网后延迟换手。</span
+              ></label
+            >
+            <div
+              class="mod-range-control dynamic-control"
+              id="handoff-delay-control"
+              hidden
+            >
+              <label for="handoff-delay">延迟</label
+              ><input
+                class="mod-range"
+                id="handoff-delay"
+                type="range"
+                min="100"
+                max="500"
+                value="220"
+                step="10"
+                disabled
+              /><output id="handoff-delay-value" for="handoff-delay"
+                >220 ms</output
+              >
+            </div>
+          </div>
+        </div>
+        <p class="mod-note">
+          默认保留双控制器和按球场位置转交控制权的流程。两种计分制互斥，切换后从
+          0 开始；现代控件只在对应修改开启时出现。
+        </p>
+      </section>
+      <section class="references" aria-labelledby="tennis-references">
+        <h2 id="tennis-references">参考资料 / SOURCES USED</h2>
+        <p>
+          Brookhaven
+          的官方资料支撑模拟计算机、示波器、双控制器、重力弹道及触网和落地检测。现存说明和照片未显示自动计分读数，因此默认隐藏分数板。中央发球、延迟换手、边墙和两种计分制均标作现代修改；网页中的具体物理数值属于交互诠释。资料已于
+          2026-08-17 检查可访问。
+        </p>
+        <ul class="reference-list">
+          <li>
+            <a
+              href="https://www.bnl.gov/about/history/firstvideo.php"
+              target="_blank"
+              rel="noopener"
+              >Brookhaven: The First Video Game?</a
+            ><span
+              >实验室官方历史页，含 1958 年和 1959
+              年版本、硬件构成、控制器、弹道和线路说明。</span
+            >
+          </li>
+          <li>
+            <a
+              href="https://www.bnl.gov/newsroom/news.php?a=2964"
+              target="_blank"
+              rel="noopener"
+              >Brookhaven: 50 周年复原报道</a
+            ><span
+              >实验室对 2008
+              年复原项目的报道，用于交叉核对双人控制方式、五英寸示波器和越网目标。</span
+            >
+          </li>
+        </ul>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <span>EXHIBIT 03 · INTERACTIVE INTERPRETATION</span
+      ><span class="site-credit"
+        >研究、设计与实现：GPT 5.6 Sol · GPT 5.6 Terra · DeepSeek V4 Flash
+        0731</span
+      >
+    </footer>
+    <script src="../assets/js/tennis-for-two.js"></script>
+  </body>
+</html>

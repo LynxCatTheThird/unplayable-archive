@@ -1,66 +1,197 @@
 <!doctype html>
 <html lang="zh-CN">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="一座重建已经消失的计算机游戏界面的可玩档案馆。">
-  <title>不可移植的游戏 | Playable Interface Archive</title>
-  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="assets/css/station.css">
-</head>
-<body>
-  <nav class="site-nav" aria-label="主导航">
-    <div class="site-brand-group"><a class="site-brand" href="index.html">UNPLAYABLE <span>/</span> ARCHIVE</a><span class="site-count">04 EXHIBITS</span></div>
-    <div class="site-nav-links"><a href="index.html" aria-current="page">首页</a><a href="#collection">馆藏</a><a href="#method">方法</a></div>
-  </nav>
-
-  <main>
-    <section class="wrap intro" aria-labelledby="page-title">
-      <div>
-        <p class="kicker">PLAYABLE INTERFACE ARCHIVE / 0001</p>
-        <h1 id="page-title">让已经消失的<br>游玩方式<br>重新开机。</h1>
-        <p class="intro-copy">许多早期游戏把运行机器也纳入规则。<strong>机器的灯、开关、拨号盘、显像管与网络延迟，都会改变玩家看见、判断和行动的方式。</strong>这里依据史料重建离开原机便很难真正再玩的体验，并以可核查的资料说明复原边界。</p>
-        <div class="intro-actions"><a class="button primary" href="games/kill-the-bit.html">进入首展：KILL THE BIT</a><a class="button secondary" href="#method">这和模拟器有什么不同？</a></div>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="一座重建已经消失的计算机游戏界面的可玩档案馆。"
+    />
+    <title>不可移植的游戏 | Playable Interface Archive</title>
+    <link rel="icon" href="assets/icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="assets/css/station.css" />
+  </head>
+  <body>
+    <nav class="site-nav" aria-label="主导航">
+      <div class="site-brand-group">
+        <a class="site-brand" href="index.html"
+          >UNPLAYABLE <span>/</span> ARCHIVE</a
+        ><span class="site-count">04 EXHIBITS</span>
       </div>
-      <aside class="machine-sketch" aria-label="Altair 前面板示意图">
-        <div class="sketch-plate"><span>ALTAIR 8800</span><span>1975</span></div>
-        <div class="sketch-readout">- 1 - - 1 - - -</div>
-        <div class="lamp-grid" aria-hidden="true"><i class="lamp"></i><i class="lamp"></i><i class="lamp"></i><i class="lamp"></i><i class="lamp"></i><i class="lamp"></i><i class="lamp"></i><i class="lamp"></i></div>
-        <div class="switch-grid" aria-hidden="true"><i class="switch"></i><i class="switch"></i><i class="switch"></i><i class="switch"></i><i class="switch"></i><i class="switch"></i><i class="switch"></i><i class="switch"></i></div>
-        <p class="machine-caption">LIGHTS + SENSE SWITCHES + MACHINE CYCLE = PLAY</p>
-      </aside>
-    </section>
+      <div class="site-nav-links">
+        <a href="index.html" aria-current="page">首页</a
+        ><a href="#collection">馆藏</a><a href="#method">方法</a>
+      </div>
+    </nav>
 
-    <section class="band band-dark">
-      <div class="band-inner">
-        <div class="section-head"><h2>为什么不直接开一个模拟器？</h2><p>模拟器擅长让旧程序在新设备上运行；这里要保留的是新设备通常会抹掉的身体经验。</p></div>
-        <div class="principles">
-          <article class="principle"><span class="number">01 / INTERFACE</span><h3>输入决定节奏</h3><p>拨动一枚开关、转一圈拨号盘、在触控网格上定位，都会改变玩家判断和反应的节奏。</p></article>
-          <article class="principle"><span class="number">02 / MACHINE</span><h3>机器会参与演出</h3><p>寄存器逐拍移动、灯位亮灭、示波器余晖或终端回显，都属于原作反馈。</p></article>
-          <article class="principle"><span class="number">03 / EVIDENCE</span><h3>不把猜测伪装成历史</h3><p>每件展品都会标明它是原始程序、史料复刻，还是基于有限证据的交互诠释。</p></article>
+    <main>
+      <section class="wrap intro" aria-labelledby="page-title">
+        <div>
+          <p class="kicker">PLAYABLE INTERFACE ARCHIVE / 0001</p>
+          <h1 id="page-title">让已经消失的<br />游玩方式<br />重新开机。</h1>
+          <p class="intro-copy">
+            许多早期游戏把运行机器也纳入规则。<strong>机器的灯、开关、拨号盘、显像管与网络延迟，都会改变玩家看见、判断和行动的方式。</strong>这里依据史料重建离开原机便很难真正再玩的体验，并以可核查的资料说明复原边界。
+          </p>
+          <div class="intro-actions">
+            <a class="button primary" href="games/kill-the-bit.html"
+              >进入首展：KILL THE BIT</a
+            ><a class="button secondary" href="#method"
+              >这和模拟器有什么不同？</a
+            >
+          </div>
         </div>
-      </div>
-    </section>
+        <aside class="machine-sketch" aria-label="Altair 前面板示意图">
+          <div class="sketch-plate">
+            <span>ALTAIR 8800</span><span>1975</span>
+          </div>
+          <div class="sketch-readout">- 1 - - 1 - - -</div>
+          <div class="lamp-grid" aria-hidden="true">
+            <i class="lamp"></i><i class="lamp"></i><i class="lamp"></i
+            ><i class="lamp"></i><i class="lamp"></i><i class="lamp"></i
+            ><i class="lamp"></i><i class="lamp"></i>
+          </div>
+          <div class="switch-grid" aria-hidden="true">
+            <i class="switch"></i><i class="switch"></i><i class="switch"></i
+            ><i class="switch"></i><i class="switch"></i><i class="switch"></i
+            ><i class="switch"></i><i class="switch"></i>
+          </div>
+          <p class="machine-caption">
+            LIGHTS + SENSE SWITCHES + MACHINE CYCLE = PLAY
+          </p>
+        </aside>
+      </section>
 
-    <section class="band" id="collection">
-      <div class="band-inner">
-        <div class="section-head"><p class="kicker">THE COLLECTION / FOUR EXHIBITS</p><h2>从“能运行”到“能再玩”</h2><p>四件首发展品已经开放，分别重建前面板、旋转拨号盘、模拟计算机和灯阵专用机的操作方式。每页都说明它究竟在复刻什么，以及哪些部分属于现代解释。</p></div>
-        <div class="exhibit-grid">
-          <article class="exhibit featured"><span class="tag">EXHIBIT 01 / DOCUMENTED RECONSTRUCTION</span><h3>Kill the Bit</h3><p>1975 年，为 Altair 8800 前面板而写的反应游戏。默认固定 8 位、左侧单亮位起局，并只在机器周期读取拨杆；随机开局、变速和胜负判定均是可选的现代修改。</p><p class="meta">ALTAIR 8800 · LAMPS / SENSE SWITCHES · 1975</p><a class="button primary" href="games/kill-the-bit.html">进入机器</a></article>
-          <article class="exhibit"><span class="tag">EXHIBIT 02 / DOCUMENTED RECONSTRUCTION</span><h3>OXO</h3><p>EDSAC 上的井字棋：棋盘通过阴极射线管显示，落子由旋转拨号盘输入。默认允许选择先手，并以完美策略对局；落子提示、直接输入和随机应手都是可选修改。</p><p class="meta">ROTARY DIAL · CRT DISPLAY · 1952</p><a class="button secondary" href="games/oxo.html">进入机器</a></article>
-          <article class="exhibit"><span class="tag">EXHIBIT 03 / INTERACTIVE INTERPRETATION</span><h3>Tennis for Two</h3><p>用模拟计算机和示波器构成的双人网球。默认保留无计分的双控制器流程；两种计分、边墙、中央发球和延迟换手均可独立调整。</p><p class="meta">ANALOG COMPUTER · OSCILLOSCOPE · 1958</p><a class="button secondary" href="games/tennis-for-two.html">进入机器</a></article>
-          <article class="exhibit"><span class="tag">EXHIBIT 04 / INTERACTIVE INTERPRETATION</span><h3>Nimrod</h3><p>为演示“会思考的机器”建造的专用 Nim 计算机。默认机器采用最优策略；反向终局、策略提示和随机应手均可单独开启。</p><p class="meta">LAMP PANEL · SPECIAL-PURPOSE COMPUTER · 1951</p><a class="button secondary" href="games/nimrod.html">进入机器</a></article>
+      <section class="band band-dark">
+        <div class="band-inner">
+          <div class="section-head">
+            <h2>为什么不直接开一个模拟器？</h2>
+            <p>
+              模拟器擅长让旧程序在新设备上运行；这里要保留的是新设备通常会抹掉的身体经验。
+            </p>
+          </div>
+          <div class="principles">
+            <article class="principle">
+              <span class="number">01 / INTERFACE</span>
+              <h3>输入决定节奏</h3>
+              <p>
+                拨动一枚开关、转一圈拨号盘、在触控网格上定位，都会改变玩家判断和反应的节奏。
+              </p>
+            </article>
+            <article class="principle">
+              <span class="number">02 / MACHINE</span>
+              <h3>机器会参与演出</h3>
+              <p>
+                寄存器逐拍移动、灯位亮灭、示波器余晖或终端回显，都属于原作反馈。
+              </p>
+            </article>
+            <article class="principle">
+              <span class="number">03 / EVIDENCE</span>
+              <h3>不把猜测伪装成历史</h3>
+              <p>
+                每件展品都会标明它是原始程序、史料复刻，还是基于有限证据的交互诠释。
+              </p>
+            </article>
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <section class="band band-dark" id="method">
-      <div class="band-inner method">
-        <div><p class="kicker">METHODOLOGY</p><h2>我们如何重建？</h2></div>
-        <div><p class="method-intro">我们把“复刻”拆成三个证据等级。每页都会说明代码来源、得到资料支持的行为，以及网页为可玩性增加的内容。</p><ul class="method-list"><li><b>RUNNING ORIGINAL</b><span>保存下来的原始程序，在有文献依据的模拟环境中运行。网页只负责呈现机器界面。</span></li><li><b>DOCUMENTED RECONSTRUCTION</b><span>原程序无法直接运行或已经失传；我们用新代码重建有史料支持的规则与硬件交互。现代修改默认关闭。</span></li><li><b>INTERACTIVE INTERPRETATION</b><span>资料足以说明这台机器怎样被体验，但不足以逐条复原内部行为。页面会明确列出推断与现代替代。</span></li></ul></div>
-      </div>
-    </section>
-  </main>
-  <footer class="site-footer"><span>PLAYABLE INTERFACE ARCHIVE · FOUR EXHIBITS AVAILABLE NOW</span><span class="site-credit">研究、设计与实现：GPT 5.6 Sol · GPT 5.6 Terra · DeepSeek V4 Flash 0731</span></footer>
-</body>
+      <section class="band" id="collection">
+        <div class="band-inner">
+          <div class="section-head">
+            <p class="kicker">THE COLLECTION / FOUR EXHIBITS</p>
+            <h2>从“能运行”到“能再玩”</h2>
+            <p>
+              四件首发展品已经开放，分别重建前面板、旋转拨号盘、模拟计算机和灯阵专用机的操作方式。每页都说明它究竟在复刻什么，以及哪些部分属于现代解释。
+            </p>
+          </div>
+          <div class="exhibit-grid">
+            <article class="exhibit featured">
+              <span class="tag">EXHIBIT 01 / DOCUMENTED RECONSTRUCTION</span>
+              <h3>Kill the Bit</h3>
+              <p>
+                1975 年，为 Altair 8800 前面板而写的反应游戏。默认固定 8
+                位、左侧单亮位起局，并只在机器周期读取拨杆；随机开局、变速和胜负判定均是可选的现代修改。
+              </p>
+              <p class="meta">ALTAIR 8800 · LAMPS / SENSE SWITCHES · 1975</p>
+              <a class="button primary" href="games/kill-the-bit.html"
+                >进入机器</a
+              >
+            </article>
+            <article class="exhibit">
+              <span class="tag">EXHIBIT 02 / DOCUMENTED RECONSTRUCTION</span>
+              <h3>OXO</h3>
+              <p>
+                EDSAC
+                上的井字棋：棋盘通过阴极射线管显示，落子由旋转拨号盘输入。默认允许选择先手，并以完美策略对局；落子提示、直接输入和随机应手都是可选修改。
+              </p>
+              <p class="meta">ROTARY DIAL · CRT DISPLAY · 1952</p>
+              <a class="button secondary" href="games/oxo.html">进入机器</a>
+            </article>
+            <article class="exhibit">
+              <span class="tag">EXHIBIT 03 / INTERACTIVE INTERPRETATION</span>
+              <h3>Tennis for Two</h3>
+              <p>
+                用模拟计算机和示波器构成的双人网球。默认保留无计分的双控制器流程；两种计分、边墙、中央发球和延迟换手均可独立调整。
+              </p>
+              <p class="meta">ANALOG COMPUTER · OSCILLOSCOPE · 1958</p>
+              <a class="button secondary" href="games/tennis-for-two.html"
+                >进入机器</a
+              >
+            </article>
+            <article class="exhibit">
+              <span class="tag">EXHIBIT 04 / INTERACTIVE INTERPRETATION</span>
+              <h3>Nimrod</h3>
+              <p>
+                为演示“会思考的机器”建造的专用 Nim
+                计算机。默认机器采用最优策略；反向终局、策略提示和随机应手均可单独开启。
+              </p>
+              <p class="meta">LAMP PANEL · SPECIAL-PURPOSE COMPUTER · 1951</p>
+              <a class="button secondary" href="games/nimrod.html">进入机器</a>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="band band-dark" id="method">
+        <div class="band-inner method">
+          <div>
+            <p class="kicker">METHODOLOGY</p>
+            <h2>我们如何重建？</h2>
+          </div>
+          <div>
+            <p class="method-intro">
+              我们把“复刻”拆成三个证据等级。每页都会说明代码来源、得到资料支持的行为，以及网页为可玩性增加的内容。
+            </p>
+            <ul class="method-list">
+              <li>
+                <b>RUNNING ORIGINAL</b
+                ><span
+                  >保存下来的原始程序，在有文献依据的模拟环境中运行。网页只负责呈现机器界面。</span
+                >
+              </li>
+              <li>
+                <b>DOCUMENTED RECONSTRUCTION</b
+                ><span
+                  >原程序无法直接运行或已经失传；我们用新代码重建有史料支持的规则与硬件交互。现代修改默认关闭。</span
+                >
+              </li>
+              <li>
+                <b>INTERACTIVE INTERPRETATION</b
+                ><span
+                  >资料足以说明这台机器怎样被体验，但不足以逐条复原内部行为。页面会明确列出推断与现代替代。</span
+                >
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <span>PLAYABLE INTERFACE ARCHIVE · FOUR EXHIBITS AVAILABLE NOW</span
+      ><span class="site-credit"
+        >研究、设计与实现：GPT 5.6 Sol · GPT 5.6 Terra · DeepSeek V4 Flash
+        0731</span
+      >
+    </footer>
+  </body>
 </html>
