@@ -1,4 +1,72 @@
 (() => {
+  // Keep strategy evaluation independent of the browser interface.
+  function createStrategy() {
+    const wins = [
+      [0, 1, 2],
+      [3, 4, 5],
+      [6, 7, 8],
+      [0, 3, 6],
+      [1, 4, 7],
+      [2, 5, 8],
+      [0, 4, 8],
+      [2, 4, 6],
+    ];
+    const cache = new Map();
+    const winner = (state) => {
+      for (const [a, b, c] of wins) {
+        if (state[a] && state[a] === state[b] && state[a] === state[c])
+          return state[a];
+      }
+      return "";
+    };
+    const openMoves = (state) =>
+      state.flatMap((cell, index) => (cell ? [] : [index]));
+    function minimax(state, maximizing) {
+      const key = state.map((cell) => cell || "-").join("") + maximizing;
+      if (cache.has(key)) return cache.get(key);
+      const result = winner(state);
+      if (result || state.every(Boolean)) {
+        const value = result === "O" ? 10 : result === "X" ? -10 : 0;
+        cache.set(key, value);
+        return value;
+      }
+      let value = maximizing ? -Infinity : Infinity;
+      for (let index = 0; index < 9; index++) {
+        if (state[index]) continue;
+        state[index] = maximizing ? "O" : "X";
+        const next = minimax(state, !maximizing);
+        state[index] = "";
+        value = maximizing ? Math.max(value, next) : Math.min(value, next);
+        // This is an exact maximum/minimum, so it is safe to cache and stop.
+        if (value === (maximizing ? 10 : -10)) break;
+      }
+      cache.set(key, value);
+      return value;
+    }
+    function bestMove(state, mark = "O") {
+      if (winner(state)) return undefined;
+      const trial = [...state];
+      const maximizing = mark === "O";
+      let best,
+        value = maximizing ? -Infinity : Infinity;
+      for (const index of openMoves(state)) {
+        trial[index] = mark;
+        const next = minimax(trial, !maximizing);
+        trial[index] = "";
+        if (best === undefined || (maximizing ? next > value : next < value)) {
+          best = index;
+          value = next;
+        }
+      }
+      return best;
+    }
+    return { winner, openMoves, bestMove };
+  }
+  if (typeof module !== "undefined" && module.exports) {
+    module.exports = { createStrategy };
+    return;
+  }
+
   const boardElement = document.querySelector("#board");
   const dial = document.querySelector("#dial");
   const selection = document.querySelector("#selection");
@@ -21,58 +89,24 @@
   let dialTimer;
   let computerTimer;
 
-  const wins = [
-    [0, 1, 2],
-    [3, 4, 5],
-    [6, 7, 8],
-    [0, 3, 6],
-    [1, 4, 7],
-    [2, 5, 8],
-    [0, 4, 8],
-    [2, 4, 6],
-  ];
+  const strategy = createStrategy();
+  const { winner, openMoves } = strategy;
+  const bestMove = (mark = "O") => strategy.bestMove(cells, mark);
+
   const setMessage = (text, tone = "") => {
     message.textContent = text;
     message.className = `message ${tone}`;
   };
-  const winner = (state) =>
-    wins
-      .find(
-        (line) =>
-          state[line[0]] &&
-          state[line[0]] === state[line[1]] &&
-          state[line[1]] === state[line[2]],
-      )
-      ?.map((index) => state[index])?.[0] || "";
-  const openMoves = (state) =>
-    state
-      .map((cell, index) => (cell ? null : index))
-      .filter((index) => index !== null);
-  function score(state) {
-    const result = winner(state);
-    return result === "O" ? 10 : result === "X" ? -10 : 0;
-  }
-  function minimax(state, maximizing) {
-    const result = score(state);
-    if (result || state.every(Boolean)) return result;
-    const scores = openMoves(state).map((index) => {
-      const next = [...state];
-      next[index] = maximizing ? "O" : "X";
-      return minimax(next, !maximizing);
+  const boardButtons = Array.from({ length: 9 }, (_, index) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.addEventListener("click", () => {
+      selected = index + 1;
+      submitMove(true);
     });
-    return maximizing ? Math.max(...scores) : Math.min(...scores);
-  }
-  function bestMove(mark = "O") {
-    const maximizing = mark === "O";
-    return openMoves(cells)
-      .map((index) => {
-        const trial = [...cells];
-        trial[index] = mark;
-        return { index, value: minimax(trial, !maximizing) };
-      })
-      .sort((a, b) => (maximizing ? b.value - a.value : a.value - b.value))[0]
-      ?.index;
-  }
+    boardElement.append(button);
+    return button;
+  });
   function updateMode() {
     const modified = easyAi.checked || directInput.checked || hint.checked;
     modeState.textContent = modified ? "MODIFIED MODE" : "DOCUMENTED MODE";
@@ -82,18 +116,17 @@
   function render() {
     const hintedMove =
       hint.checked && playerTurn && !finished ? bestMove("X") : -1;
-    boardElement.innerHTML = cells
-      .map(
-        (mark, index) =>
-          `<button class="crt-cell ${mark ? `mark-${mark.toLowerCase()}` : ""}" type="button" aria-label="位置 ${index + 1}${mark ? `，${mark}` : "，空"}" ${!directInput.checked || mark || !playerTurn || finished ? "disabled" : ""}>${mark || (hintedMove === index ? "·" : "")}</button>`,
-      )
-      .join("");
-    boardElement.querySelectorAll("button").forEach((button, index) =>
-      button.addEventListener("click", () => {
-        selected = index + 1;
-        submitMove(true);
-      }),
-    );
+    boardButtons.forEach((button, index) => {
+      const mark = cells[index];
+      button.className = `crt-cell ${mark ? `mark-${mark.toLowerCase()}` : ""}`;
+      button.textContent = mark || (hintedMove === index ? "·" : "");
+      button.setAttribute(
+        "aria-label",
+        `位置 ${index + 1}${mark ? `，${mark}` : "，空"}`,
+      );
+      button.disabled =
+        !directInput.checked || Boolean(mark) || !playerTurn || finished;
+    });
     selection.textContent = `POSITION ${selected}`;
     turnLabel.textContent = finished
       ? "GAME COMPLETE"
@@ -103,6 +136,8 @@
     commit.disabled =
       finished || !playerTurn || !dialReady || Boolean(cells[selected - 1]);
     playerFirstButton.classList.toggle("primary", playerFirst);
+    playerFirstButton.setAttribute("aria-pressed", String(playerFirst));
+    edsacFirstButton.setAttribute("aria-pressed", String(!playerFirst));
     edsacFirstButton.classList.toggle("primary", !playerFirst);
     [...dial.querySelectorAll("button")].forEach((button) =>
       button.setAttribute(
@@ -178,6 +213,9 @@
     const index = selected - 1;
     if (finished || !playerTurn || cells[index] || (!direct && !dialReady))
       return;
+    window.clearTimeout(dialTimer);
+    dialReady = true;
+    dial.classList.remove("dialing");
     cells[index] = "X";
     playerTurn = false;
     if (finishIfNeeded()) return;

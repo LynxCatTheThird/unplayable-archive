@@ -396,7 +396,6 @@ h1 {
   letter-spacing: 0.1em;
 }
 .references > p {
-  max-width: 90ch;
   margin: 0 0 14px;
   color: #9ca9a3;
   font-size: 12px;

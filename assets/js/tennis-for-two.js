@@ -37,10 +37,28 @@
     scores = [0, 0],
     points = [0, 0],
     games = [0, 0],
-    lastTime = 0,
-    handoffTimer;
+    lastTime = null,
+    animationFrame = null,
+    pendingHandoff = null;
   let trail = [];
-  let previousMatchMode = modMatchScore.checked;
+  const scoringMode = () =>
+    modMatchScore.checked ? "match" : modScore.checked ? "rally" : "none";
+  let previousScoringMode = scoringMode();
+
+  function animate() {
+    if (animationFrame === null && !document.hidden)
+      animationFrame = requestAnimationFrame(frame);
+  }
+  function resetRally() {
+    cancelAnimationFrame(animationFrame);
+    animationFrame = null;
+    lastTime = null;
+    clearHandoff();
+    ball = null;
+    trail = [];
+    stateLabel.textContent = "READY";
+    draw();
+  }
 
   function draw() {
     context.fillStyle = "#050908";
@@ -60,11 +78,11 @@
     context.font = "16px Courier New";
     context.fillText("P1", 94, court.ground + 27);
     context.fillText("P2", 880, court.ground + 27);
+    context.shadowColor = "#c7ffcf";
+    context.shadowBlur = 10;
+    context.fillStyle = "#baffca";
     for (const trace of trail) {
       context.globalAlpha = trace.life * 0.42;
-      context.shadowColor = "#c7ffcf";
-      context.shadowBlur = 10;
-      context.fillStyle = "#baffca";
       context.beginPath();
       context.arc(trace.x, trace.y, 3, 0, Math.PI * 2);
       context.fill();
@@ -90,8 +108,7 @@
     rightValue.value = `${rightAngle.value}°`;
   }
   function clearHandoff() {
-    window.clearTimeout(handoffTimer);
-    handoffTimer = undefined;
+    pendingHandoff = null;
   }
   function matchPointLabel(player) {
     const other = 1 - player;
@@ -150,23 +167,32 @@
     handoffDelay.disabled = !modCrossover.checked;
     handoffDelayValue.value = `${handoffDelay.value} ms`;
     handoffDelayValue.textContent = `${handoffDelay.value} ms`;
-    if (previousMatchMode !== modMatchScore.checked) {
+    const mode = scoringMode();
+    if (previousScoringMode !== mode) {
       resetScores();
-      previousMatchMode = modMatchScore.checked;
+      resetRally();
+      previousScoringMode = mode;
+      setMessage("计分模式已切换，比分归零。按 STRIKE 开始新回合。");
     }
     if (!modCrossover.checked) clearHandoff();
   }
   function queueHandoff(target) {
-    clearHandoff();
-    const flight = ball;
     const delay = Number(handoffDelay.value);
+    pendingHandoff = { flight: ball, target, remaining: delay / 1000 };
     setMessage(`球已越过球网，${delay} 毫秒后换手。`);
-    handoffTimer = window.setTimeout(() => {
-      if (ball !== flight || !ball) return;
-      ball.owner = target;
-      setMessage(`球越过球网，控制权交给玩家 ${target + 1}。`);
-      handoffTimer = undefined;
-    }, delay);
+  }
+  function advanceHandoff(dt) {
+    if (!pendingHandoff) return;
+    if (pendingHandoff.flight !== ball || !ball) {
+      clearHandoff();
+      return;
+    }
+    pendingHandoff.remaining -= dt;
+    if (pendingHandoff.remaining <= 0) {
+      ball.owner = pendingHandoff.target;
+      setMessage(`球越过球网，控制权交给玩家 ${ball.owner + 1}。`);
+      clearHandoff();
+    }
   }
   function serveBall(owner = 0, central = false) {
     if (ball) return;
@@ -180,7 +206,9 @@
       vx: (fromLeft ? 1 : -1) * Math.cos(angle) * launchSpeed,
       vy: -Math.sin(angle) * launchSpeed,
       owner,
+      lastHitter: owner,
     };
+    animate();
     stateLabel.textContent = "BALL IN FLIGHT";
     setMessage(
       central
@@ -196,11 +224,10 @@
     ball = null;
     stateLabel.textContent = "POINT COMPLETE";
     setMessage(`玩家 ${pointFor + 1} 得分。准备好后按 STRIKE 发球。`, "good");
-    draw();
   }
   function endOutOfCourt() {
     if (modScore.checked || modMatchScore.checked) {
-      score(1 - ball.owner);
+      score(1 - ball.lastHitter);
       return;
     }
     clearHandoff();
@@ -229,13 +256,22 @@
         (Number(fromLeft ? leftAngle.value : rightAngle.value) * Math.PI) / 180;
     ball.vx = (fromLeft ? 1 : -1) * Math.cos(angle) * returnSpeed;
     ball.vy = -Math.sin(angle) * returnSpeed;
+    clearHandoff();
     ball.owner = player;
+    ball.lastHitter = player;
     setMessage(`玩家 ${player + 1} 击球。`);
   }
   function frame(time) {
-    const dt = Math.min((time - lastTime) / 1000 || 0, 0.033);
+    animationFrame = null;
+    if (document.hidden) {
+      lastTime = null;
+      return;
+    }
+    const dt =
+      lastTime === null ? 0 : Math.min((time - lastTime) / 1000, 0.033);
     lastTime = time;
     trail = trail.filter((trace) => (trace.life -= dt / 0.34) > 0);
+    advanceHandoff(dt);
     if (ball) {
       const previousX = ball.x;
       ball.vy += 420 * dt;
@@ -272,7 +308,8 @@
       if (ball) trail.push({ x: ball.x, y: ball.y, life: 1 });
     }
     draw();
-    requestAnimationFrame(frame);
+    if (ball || trail.length) animate();
+    else lastTime = null;
   }
   leftAngle.addEventListener("input", updateLabels);
   rightAngle.addEventListener("input", updateLabels);
@@ -293,23 +330,54 @@
   );
   handoffDelay.addEventListener("input", updateMode);
   window.addEventListener("keydown", (event) => {
-    if (["a", "d", "w", "j", "l", "i"].includes(event.key.toLowerCase()))
-      event.preventDefault();
+    if (
+      event.defaultPrevented ||
+      event.isComposing ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.altKey ||
+      event.target.closest?.(
+        "input, textarea, select, [contenteditable]:not([contenteditable='false'])",
+      )
+    )
+      return;
     const key = event.key.toLowerCase();
+    if (!["a", "d", "w", "j", "l", "i"].includes(key)) return;
+    event.preventDefault();
     if (key === "a")
-      leftAngle.value = Math.max(18, Number(leftAngle.value) - 2);
+      leftAngle.value = Math.max(
+        Number(leftAngle.min),
+        Number(leftAngle.value) - 2,
+      );
     if (key === "d")
-      leftAngle.value = Math.min(72, Number(leftAngle.value) + 2);
+      leftAngle.value = Math.min(
+        Number(leftAngle.max),
+        Number(leftAngle.value) + 2,
+      );
     if (key === "j")
-      rightAngle.value = Math.max(18, Number(rightAngle.value) - 2);
+      rightAngle.value = Math.max(
+        Number(rightAngle.min),
+        Number(rightAngle.value) - 2,
+      );
     if (key === "l")
-      rightAngle.value = Math.min(72, Number(rightAngle.value) + 2);
-    if (key === "w") strike(0);
-    if (key === "i") strike(1);
+      rightAngle.value = Math.min(
+        Number(rightAngle.max),
+        Number(rightAngle.value) + 2,
+      );
+    if (key === "w" && !event.repeat) strike(0);
+    if (key === "i" && !event.repeat) strike(1);
     updateLabels();
+  });
+  document.addEventListener("visibilitychange", () => {
+    lastTime = null;
+    if (document.hidden) {
+      cancelAnimationFrame(animationFrame);
+      animationFrame = null;
+    } else if (ball || trail.length) {
+      animate();
+    }
   });
   updateLabels();
   updateMode();
   draw();
-  requestAnimationFrame(frame);
 })();

@@ -30,20 +30,46 @@
       : "TEACHING CONFIGURATION";
     modeState.classList.toggle("modified", modified);
   }
+  const banks = initialRows.map((_, row) => {
+    const container = document.createElement("div");
+    container.className = "nim-row";
+    const label = document.createElement("span");
+    label.className = "nim-row-label";
+    const lamps = document.createElement("div");
+    lamps.className = "nim-row-lamps";
+    container.append(label, lamps);
+    lampsElement.append(container);
+    return { label, lamps, buttons: [] };
+  });
+  lampsElement.addEventListener("click", (event) => {
+    const button = event.target.closest(".nim-lamp");
+    if (button && lampsElement.contains(button))
+      selectLamp(Number(button.dataset.row), Number(button.dataset.lamp));
+  });
   function render() {
-    lampsElement.innerHTML = rows
-      .map(
-        (count, row) =>
-          `<div class="nim-row"><span class="nim-row-label">BANK ${String(row + 1).padStart(2, "0")} / ${count} LIVE</span><div class="nim-row-lamps">${Array.from({ length: count }, (_, lamp) => `<button class="nim-lamp ${selected.has(`${row}:${lamp}`) ? "selected" : "on"}" type="button" data-row="${row}" data-lamp="${lamp}" aria-label="第 ${row + 1} 行，第 ${lamp + 1} 盏灯${selected.has(`${row}:${lamp}`) ? "，已选择" : ""}" ${!playerTurn || finished ? "disabled" : ""}></button>`).join("")}</div></div>`,
-      )
-      .join("");
-    lampsElement
-      .querySelectorAll(".nim-lamp")
-      .forEach((button) =>
-        button.addEventListener("click", () =>
-          selectLamp(Number(button.dataset.row), Number(button.dataset.lamp)),
-        ),
-      );
+    banks.forEach((bank, row) => {
+      const count = rows[row];
+      bank.label.textContent = `BANK ${String(row + 1).padStart(2, "0")} / ${count} LIVE`;
+      while (bank.buttons.length > count) bank.buttons.pop().remove();
+      while (bank.buttons.length < count) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.dataset.row = row;
+        button.dataset.lamp = bank.buttons.length;
+        bank.lamps.append(button);
+        bank.buttons.push(button);
+      }
+      bank.buttons.forEach((button, lamp) => {
+        const chosen = selected.has(`${row}:${lamp}`);
+        button.className = `nim-lamp ${chosen ? "selected" : "on"}`;
+        button.setAttribute("aria-pressed", String(chosen));
+        button.setAttribute(
+          "aria-label",
+          `第 ${row + 1} 行，第 ${lamp + 1} 盏灯${chosen ? "，已选择" : ""}`,
+        );
+        button.disabled = !playerTurn || finished;
+      });
+    });
     const count = selected.size;
     selectedState.textContent = count
       ? `BANK ${String(activeRow + 1).padStart(2, "0")} / ${count} LAMP${count === 1 ? "" : "S"} SELECTED`
@@ -62,7 +88,17 @@
     remove.disabled = !playerTurn || !count || finished;
   }
   function selectLamp(row, lamp) {
-    if (!playerTurn || finished) return;
+    if (
+      !playerTurn ||
+      finished ||
+      !Number.isInteger(row) ||
+      !Number.isInteger(lamp) ||
+      row < 0 ||
+      row >= rows.length ||
+      lamp < 0 ||
+      lamp >= rows[row]
+    )
+      return;
     const key = `${row}:${lamp}`;
     if (activeRow !== null && activeRow !== row) {
       setMessage("一次只能操作一行：请取消当前选择，或选择同一行的灯。", "bad");
@@ -97,6 +133,8 @@
     render();
   }
   function nimMove() {
+    computerTimer = undefined;
+    if (finished || playerTurn) return;
     const xor = rows.reduce((value, count) => value ^ count, 0);
     let row = -1,
       next = 0;
@@ -145,7 +183,7 @@
     window.clearTimeout(computerTimer);
     computerTimer = window.setTimeout(nimMove, 650);
   });
-  reset.addEventListener("click", () => {
+  function newGame() {
     window.clearTimeout(computerTimer);
     rows = [...initialRows];
     selected.clear();
@@ -154,11 +192,13 @@
     finished = false;
     setMessage("新局开始：请选择一行中的灯。");
     render();
-  });
+  }
+  reset.addEventListener("click", newGame);
   [modReverse, modHint, modCasual].forEach((option) =>
     option.addEventListener("change", () => {
       updateMode();
-      render();
+      if (option === modReverse) newGame();
+      else render();
     }),
   );
   updateMode();

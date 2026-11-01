@@ -6,3 +6,17 @@ slides
 dist
 docs
 node_modules
+
+.dist-build.*
+test-results
+playwright-report
+
+# Agent-local reports, validation tools, screenshots and source materials.
+/.local-review/
+/MAINTENANCE.md
+/REVIEW.md
+/playwright.config.*
+/artifacts/
+/screenshots/
+/source-materials/
+/reference-materials/

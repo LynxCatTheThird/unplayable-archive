@@ -23,7 +23,7 @@ python3 -m http.server 8082
 
 ## 构建与部署
 
-`scripts/build-pages.sh` 会生成只包含可公开站点文件的 `dist/`：首页、404 页面、`assets/` 和 `games/`。构建阶段会压缩 HTML、内联与外部 CSS、内联与外部 JavaScript；源文件保持可读。首次构建前运行 `npm ci` 安装构建依赖。项目配置见 `wrangler.jsonc`。
+`scripts/build-pages.sh` 会生成只包含可公开站点文件的 `dist/`：首页、404 页面、`assets/` 和 `games/`。构建阶段会压缩 HTML、内联与外部 CSS、内联与外部 JavaScript；源文件保持可读。压缩先在临时目录完成，成功后再替换 `dist/`，失败时保留上次成功的发布产物；构建锁防止并发发布互相覆盖。首次构建前运行 `npm ci` 安装构建依赖。项目配置见 `wrangler.jsonc`。
 
 ```bash
 npm ci
